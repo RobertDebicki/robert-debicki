@@ -50,7 +50,7 @@ const PL = {
     zaSzybko: 'Za szybko. Odczekaj chwilę i wyślij ponownie.',
     limit: 'Za dużo zgłoszeń. Spróbuj za godzinę albo napisz mailem.',
     poleSerwer: 'Sprawdź to pole.',
-    spam: 'Usuń linki i znaczniki z opisu i spróbuj ponownie.',
+    spam: 'Usuń linki i znaczniki z formularza i spróbuj ponownie.',
   },
 };
 
@@ -100,7 +100,7 @@ const EN: typeof PL = {
     zaSzybko: 'Too fast. Wait a moment and send again.',
     limit: 'Too many requests. Try again in an hour or email me.',
     poleSerwer: 'Check this field.',
-    spam: 'Remove links and markup from your description and try again.',
+    spam: 'Remove links and markup from the form and try again.',
   },
 };
 

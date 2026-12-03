@@ -59,7 +59,7 @@ if (f) {
   let przygotowanie: Promise<Zeton> | null = null;
   function przygotuj(): Promise<Zeton> {
     przygotowanie ??= (async () => {
-      const odp = await fetch(ADRES, { cache: 'no-store' });
+      const odp = await fetch(ADRES, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
       const od = Date.now();
       const z = (await odp.json()) as { zeton?: string; trudnosc?: number };
       if (!z.zeton || !z.trudnosc) throw new Error('brak żetonu');
@@ -82,7 +82,7 @@ if (f) {
       // Serwer odrzuca żeton młodszy niż 3 s (liczone w pełnych sekundach), więc w razie potrzeby czekamy.
       await new Promise((r) => setTimeout(r, Math.max(0, 4000 - (Date.now() - od))));
       const dane = { ...z, jezyk: jez, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), zeton, praca };
-      const odp = await fetch(ADRES, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dane) });
+      const odp = await fetch(ADRES, { signal: AbortSignal.timeout(30_000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dane) });
       const json = (await odp.json().catch(() => ({}))) as { ok?: boolean; kod?: string; pola?: string[] };
       if (odp.ok && json.ok) {
         kroki.forEach((k) => k.classList.remove('akt'));

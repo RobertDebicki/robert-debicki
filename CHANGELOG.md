@@ -1,3 +1,8 @@
+## 2026-12-04 00:40, Claude Code
+
+**✅ Zrobione:** poprawki po przeglądzie ochrony antyspamowej: (1) gdy katalogu na klucz nie da się użyć lub nie jest nasz, skrypt odpowiada 503 (`serwer`) i loguje błąd, zamiast po cichu odrzucać wszystkich; (2) żeton jest zużywany przed naliczeniem limitu, więc powtórki nie blokują formularza; (3) filtr treści zawężony (tylko znaczniki linków i skryptów, więcej niż 5 linków, link w imieniu), bo odrzucał prawdziwe opisy; (4) sprzątanie żetonów po czasie pliku; (5) limity czasu zapytań w przeglądarce. Wpis 00:15 o „więcej niż 2 linkach i linku w branży” jest tym samym zastąpiony.
+**🚧 Do sprawdzenia na serwerze:** `GET https://robert-debicki.pl/wyslij-audyt.php` musi zwracać 200 z żetonem (503 oznacza problem z katalogiem tymczasowym na home.pl); potem zgłoszenia testowe PL i EN.
+
 ## 2026-12-04 00:15, Claude Code
 
 **✅ Zrobione (za prośbą Roberta; gałąź `audyt-en`, niewgrane):** ochrona formularza przed spambotami bez usług zewnętrznych. Czas wypełniania liczy teraz serwer (podpisany, jednorazowy żeton z GET, ważny 2 h, minimum 3 s) zamiast przeglądarki; zadanie SHA-256 (15 zerowych bitów) rozwiązywane w tle; odrzucanie znaczników HTML i BBCode, więcej niż 2 linków w opisie i linku w imieniu lub branży. Zostają: pole-pułapka, kontrola Origin, limity 5 na IP i 60 łącznie na godzinę. Serwer zapisuje dodatkowo tylko numery zużytych żetonów (bez danych osobowych), do 2 h.

@@ -108,14 +108,38 @@ describe('wyslij-audyt.php', () => {
     expect(drugi.odp.kod).toBe('zeton');
     expect(drugi.wyslane).toHaveLength(0);
   });
-  it('treść spamowa (trzy linki, znaczniki, link w imieniu) jest odrzucana; jeden link przechodzi', () => {
-    const linki = 'http://a.pl https://b.pl www.c.pl i dużo tekstu';
-    for (const zle of [{ problem: linki }, { problem: 'Zobacz <a href=x>to</a> koniecznie' }, { cel: '[url=http://x.pl]tu[/url]' }, { imie: 'http://spam.pl' }, { branza: 'www.spam.pl' }]) {
+  it('treść spamowa (znaczniki linków, więcej niż 5 linków, link w imieniu) jest odrzucana', () => {
+    const linki = 'http://a.pl http://b.pl http://c.pl http://d.pl http://e.pl http://f.pl';
+    for (const zle of [{ problem: linki }, { problem: 'Zobacz <a href=x>to</a> koniecznie' }, { cel: '[url=http://x.pl]tu[/url]' }, { narzedzia: '<script>x</script>' }, { imie: 'http://spam.pl' }]) {
       const r = uruchom({ ...dobre(), ...zle });
       expect(r.odp.kod).toBe('tresc');
       expect(r.wyslane).toHaveLength(0);
     }
-    expect(uruchom({ ...dobre(), problem: 'Nasz sklep https://sklep.pl wymaga przepisywania zamówień.' }).status).toBe(200);
+  });
+  it('prawdziwe opisy przechodzą: adres z poczty, znaki mniejszości, kilka sklepów, link w branży', () => {
+    const dobreOpisy = [
+      { problem: 'Dostajemy maile od Jan Kowalski <jan@firma.pl> i przepisujemy je.' },
+      { problem: 'To zajmuje < godziny, potem dane idą Excel -> CRM.' },
+      { problem: 'Zamówienia <b2b i detal> prowadzimy osobno, pola <imie> i <nazwisko>.' },
+      { problem: 'Mamy trzy sklepy: www.a.pl, www.b.pl i www.c.pl, a w arkuszu [URL produktu].' },
+      { branza: 'Sklep www.meble.pl' },
+    ];
+    for (const [i, o] of dobreOpisy.entries()) expect(uruchom({ ...dobre(), ...o }, { ip: `10.1.0.${i}` }).status).toBe(200);
+  });
+  it('powtórki zużytego żetonu nie wliczają się do limitów', () => {
+    const z = zeton();
+    expect(uruchom({ ...dobre(), ...z }).status).toBe(200);
+    for (let i = 0; i < 8; i++) expect(uruchom({ ...dobre(), ...z }).odp.kod).toBe('zeton');
+    for (let i = 0; i < 4; i++) expect(uruchom(dobre()).status).toBe(200);
+  });
+  it('gdy katalogu na klucz nie da się użyć, skrypt zgłasza błąd serwera zamiast udawać zły żeton', () => {
+    const z = zeton();
+    const plik = join(katalog, 'zajete');
+    writeFileSync(plik, 'x');
+    const r = uruchom({ ...dobre(), ...z }, { katalog: plik });
+    expect(r.status).toBe(503);
+    expect(r.odp.kod).toBe('serwer');
+    expect(php({ akcja: 'zeton', katalog: plik, teraz: TERAZ })).toBeNull();
   });
   it('wstrzyknięcie nagłówków przez imię i e-mail nie trafia do nagłówków', () => {
     const r1 = uruchom({ ...dobre(), imie: 'Anna\r\nBcc: ofiara@x.pl' });
