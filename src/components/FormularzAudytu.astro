@@ -1,0 +1,88 @@
+---
+import { AUDYT_ETYKIETY as E } from '../lib/audyt-etykiety';
+import { WIELKOSCI } from '../lib/formularz-audytu';
+import { etykiety } from '../lib/jezyki';
+
+interface Props {
+  podpowiedzi: string[];
+  awaria: string;
+  sukces: { tytul: string; tekst: string };
+}
+const { podpowiedzi, awaria, sukces } = Astro.props;
+const f = E.formularz;
+const p = f.pola;
+const polityka = etykiety('pl').politykaAdres;
+---
+<form class="form" id="formularz-audytu" novalidate data-awaria={awaria} action="/wyslij-audyt.php" method="post">
+  <header><span class="mono" id="formularz-krok" aria-live="polite">{f.krokZ(1)}</span><span class="mono">{f.tytulPaska}</span></header>
+  <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  <p class="bez-js">{f.bezJs}</p>
+
+  <div class="krok akt" data-krok="1">
+    <h3 id="krok-h-1" tabindex="-1">{f.kroki[0].tytul}</h3>
+    <p class="pod">{f.kroki[0].pod}</p>
+    <div class="wybor" role="radiogroup" aria-labelledby="krok-h-1">
+      {f.typy.map((t, i) => (
+        <label><input type="radio" name="typ" value={t.wartosc} checked={i === 0} /><b>{t.nazwa}</b><span class="opis">{t.opis}</span></label>
+      ))}
+    </div>
+  </div>
+
+  <div class="krok" data-krok="2">
+    <h3 id="krok-h-2" tabindex="-1">{f.kroki[1].tytul}</h3>
+    <p class="pod">{f.kroki[1].pod}</p>
+    <div class="pole" data-dla="procesy oba">
+      <label for="problem">{p.problem.etykieta}</label>
+      <textarea id="problem" name="problem" maxlength="2000" placeholder={p.problem.placeholder} aria-describedby="blad-problem"></textarea>
+      <p class="blad" id="blad-problem" role="alert"></p>
+      <div class="chipy" role="group" aria-label={p.podpowiedzi}>
+        {podpowiedzi.map((t) => <button type="button" class="chip">{t}</button>)}
+      </div>
+    </div>
+    <div class="pole" data-dla="strona oba">
+      <label for="www">{p.www.etykieta}</label>
+      <input type="url" id="www" name="www" maxlength="200" placeholder={p.www.placeholder} aria-describedby="blad-www podp-www" />
+      <p class="podp" id="podp-www">{p.www.podpowiedz}</p>
+      <p class="blad" id="blad-www" role="alert"></p>
+    </div>
+    <div class="pole">
+      <label for="cel">{p.cel.etykieta}</label>
+      <textarea id="cel" name="cel" maxlength="1000" style="min-height:90px" placeholder={p.cel.placeholder} aria-describedby="blad-cel"></textarea>
+      <p class="blad" id="blad-cel" role="alert"></p>
+    </div>
+  </div>
+
+  <div class="krok" data-krok="3">
+    <h3 id="krok-h-3" tabindex="-1">{f.kroki[2].tytul}</h3>
+    <p class="pod">{f.kroki[2].pod}</p>
+    <div class="pole"><label for="branza">{p.branza.etykieta}</label><input type="text" id="branza" name="branza" maxlength="120" placeholder={p.branza.placeholder} aria-describedby="blad-branza" /><p class="blad" id="blad-branza" role="alert"></p></div>
+    <div class="pole"><label for="wielkosc">{p.wielkosc.etykieta}</label>
+      <select id="wielkosc" name="wielkosc" aria-describedby="blad-wielkosc">{WIELKOSCI.map((w) => <option value={w}>{w}</option>)}</select><p class="blad" id="blad-wielkosc" role="alert"></p></div>
+    <div class="pole"><label for="narzedzia">{p.narzedzia.etykieta}</label><input type="text" id="narzedzia" name="narzedzia" maxlength="300" placeholder={p.narzedzia.placeholder} aria-describedby="blad-narzedzia" /><p class="blad" id="blad-narzedzia" role="alert"></p></div>
+  </div>
+
+  <div class="krok" data-krok="4">
+    <h3 id="krok-h-4" tabindex="-1">{f.kroki[3].tytul}</h3>
+    <p class="pod">{f.kroki[3].pod}</p>
+    <div class="pole"><label for="imie">{p.imie.etykieta}</label><input type="text" id="imie" name="imie" maxlength="80" autocomplete="given-name" aria-describedby="blad-imie" /><p class="blad" id="blad-imie" role="alert"></p></div>
+    <div class="pole"><label for="pole-email">{p.email.etykieta}</label><input type="email" id="pole-email" name="email" maxlength="120" autocomplete="email" aria-describedby="blad-email" /><p class="blad" id="blad-email" role="alert"></p></div>
+    <div class="pole"><label for="telefon">{p.telefon.etykieta}</label><input type="tel" id="telefon" name="telefon" maxlength="30" autocomplete="tel" aria-describedby="blad-telefon" /><p class="blad" id="blad-telefon" role="alert"></p></div>
+    <label class="zgoda-pole"><input type="checkbox" name="zgoda" id="zgoda-kontakt" aria-describedby="blad-zgoda" /><span>{f.zgoda} <a href={polityka}>{f.polityka}</a>.</span></label>
+    <p class="blad" id="blad-zgoda" role="alert"></p>
+  </div>
+
+  <div class="pulapka" aria-hidden="true"><label>{f.pulapka}<input type="text" name="pole_kontrolne" tabindex="-1" autocomplete="off" /></label></div>
+  <p class="awaria" id="formularz-awaria" role="alert"></p>
+  <div class="nawig" id="formularz-nawig">
+    <button type="button" class="btn cichy" id="formularz-wstecz" style="visibility:hidden">{f.wstecz}</button>
+    <button type="button" class="btn solid" id="formularz-dalej" data-dalej={f.dalej} data-wyslij={f.wyslij} data-wysylanie={f.wysylanie}>{f.dalej}</button>
+  </div>
+  <div class="ok" id="formularz-ok" role="status" tabindex="-1">
+    <h3>{sukces.tytul}</h3>
+    <p class="pod">{sukces.tekst}</p>
+  </div>
+  <div style="height:22px"></div>
+</form>
+<script>
+  import '../scripts/audyt-formularz';
+</script>

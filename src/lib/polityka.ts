@@ -31,6 +31,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Analityka odwiedzin (Google Analytics 4, wdrożone przez kontener tagu Google, tylko po zgodzie): informacje o korzystaniu ze strony, m.in. odwiedzane podstrony, typ urządzenia i przeglądarki, przybliżona lokalizacja oraz kliknięcia w adres e-mail, numer telefonu i link do LinkedIn (bez treści wiadomości i rozmów). Cel: wiedzieć, ile osób czyta stronę i co je interesuje.',
           'Wiadomości e-mail: gdy piszesz na adres z tej strony, używam danych z wiadomości, żeby Ci odpowiedzieć i prowadzić dalszą korespondencję.',
+          'Formularz bezpłatnego audytu (podstrona „Audyt”): dane, które wpiszesz, czyli imię, adres e-mail, opcjonalnie telefon, opis firmy i problemu oraz adres strony do sprawdzenia. Cel: odpowiedzieć na zgłoszenie i umówić rozmowę. Zgłoszenie wysyła do mnie mailem skrypt na serwerze hostingu. Nie zapisuję go w bazie ani w plikach na serwerze. Żeby ograniczyć spam, skrypt liczy zgłoszenia z jednego adresu IP: zapisuje skrót adresu z losową solą i czas zgłoszenia (bez treści), a wpis usuwa po godzinie, najpóźniej przy następnym zgłoszeniu.',
           'Dane techniczne połączenia: strona działa na serwerach home.pl S.A., a serwer może zapisywać standardowe informacje o połączeniu (adres IP, czas, adres żądanego pliku). Cel: bezpieczeństwo i prawidłowe działanie strony.',
         ],
       },
@@ -39,6 +40,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Analityka: Twoja zgoda (art. 6 ust. 1 lit. a RODO oraz przepisy Prawa komunikacji elektronicznej o plikach cookie).',
           'Wiadomości e-mail i dane techniczne połączenia: mój prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO), czyli kontakt z Tobą oraz bezpieczeństwo strony.',
+          'Formularz audytu: Twoja zgoda na kontakt (art. 6 ust. 1 lit. a RODO), którą zaznaczasz przed wysłaniem, oraz mój prawnie uzasadniony interes w ograniczaniu spamu (art. 6 ust. 1 lit. f RODO). Zgodę możesz cofnąć, pisząc na {{email}}.',
         ],
       },
       {
@@ -60,6 +62,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         naglowek: 'Komu przekazuję dane',
         akapity: [
           'Google Ireland Limited jako dostawca Google Analytics (tylko po zgodzie) oraz home.pl S.A. jako dostawca hostingu. Google może przetwarzać dane także poza Europejskim Obszarem Gospodarczym, na podstawie mechanizmów przewidzianych w RODO, takich jak standardowe klauzule umowne albo decyzja o adekwatności.',
+          'Zgłoszenia z formularza i wiadomości e-mail odbieram w skrzynce pocztowej adresu podanego na tej stronie. Poza hostingiem, na którym działa ta skrzynka i strona, nie przekazuję ich nikomu.',
           'Link do LinkedIn prowadzi na zewnętrzną stronę z własną polityką prywatności.',
         ],
       },
@@ -68,7 +71,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Dane analityczne: przez okres ustawiony w usłudze Google Analytics.',
           'Twój wybór w banerze: do wyczyszczenia danych przeglądarki.',
-          'Wiadomości e-mail: tak długo, jak potrzeba do odpowiedzi i ewentualnej dalszej korespondencji.',
+          'Wiadomości e-mail i zgłoszenia z formularza: tak długo, jak potrzeba do odpowiedzi i ewentualnej dalszej korespondencji.',
         ],
       },
       {
@@ -79,7 +82,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         ],
       },
     ],
-    aktualizacja: 'Aktualizacja: 11 listopada 2026',
+    aktualizacja: 'Aktualizacja: 3 grudnia 2026',
   },
   en: {
     tytul: 'Privacy policy',

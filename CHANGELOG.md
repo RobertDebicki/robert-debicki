@@ -1,3 +1,18 @@
+## 2026-12-03 21:15, Claude Code
+
+**✅ Zrobione (gałąź `audyt-formularz`, niescalona, niewgrana na serwer):** podstrona `/audyt/` „Bezpłatny audyt” z formularzem krokowym. Wygląd z zatwierdzonej makiety `docs/makieta/audyt.html` (akceptacja Roberta 03.12: język i budowa bez uwag). Projekt: `docs/superpowers/specs/2026-12-03-audyt-formularz-design.md`, plan: `docs/superpowers/plans/2026-12-03-audyt-formularz.md`.
+- Teksty w bloku `audyt` w `src/content/ustawienia/pl.md` (schemat `audyt` w `schematy.ts`, pola w panelu `/admin/`; `panel.test.ts` zgodny). Tylko PL: bez bloku w `en.md` strona w EN nie powstaje. Pozycja „Audyt” w menu PL.
+- Formularz: 4 kroki, walidacja w przeglądarce (`src/lib/formularz-audytu.ts`) i niezależnie na serwerze. Wysyłka: `public/wyslij-audyt.php` (`mail()` na `office@robert-debicki.pl`, `Reply-To` klienta), pole-pułapka, minimum 3 s od otwarcia, limit 5 zgłoszeń na godzinę z jednego IP, kontrola `Origin`, odrzucenie znaków nowej linii w polach nagłówków. Niczego nie zapisuje poza licznikiem (skrót IP, do godziny, plik tymczasowy).
+- Polityka prywatności PL: dopisany formularz (dane, podstawa, odbiorca, czas); data aktualizacji 3 grudnia 2026. EN bez zmian (formularza w EN nie ma).
+- `AGENTS.md`: wyjątek zakresu (audyt strony internetowej na `/audyt/`) i opis plików.
+- Błędy znalezione przy testach i naprawione: powtórzone `id="zgoda"` (baner cookies) i `id="email"` (sekcja Kontakt); klasa `.zgoda` banera (pozycja fixed) kolidowała z moją etykietą; błędy pól nie znikały po poprawce; ramka formularza stykała się z przyciskami; okruszki pokazywały rolę zamiast nazwy strony.
+
+**✅ Sprawdzone:** `npm test`: 273 zaliczone (w tym 10 nowych testów walidacji i 11 testów skryptu PHP uruchamianych przez `php` CLI 8.5); `npx playwright test`: 205 zaliczonych, 1 pominięty, potem 14 testów `audyt.spec.ts`; `sprawdz:sekrety` 0; `sprawdz:tresc` 0; `npm run build` bez błędów. Pełna ścieżka lokalnie: przeglądarka → `php -S` z trybem testowym → plik z mailem (treść zgłoszenia i `Reply-To` zgodne). Zrzuty: 1440 px (jasny i ciemny) i 390 px, brak przewijania w bok przy 360, 390, 1024, 1440.
+
+**🚧 Nie sprawdzone / do zrobienia:** (1) czy `mail()` działa na pakiecie home.pl i czy zgłoszenie dociera do skrzynki `office@` (wymaga wgrania na serwer i prawdziwego zgłoszenia; MX domeny wskazuje na własny serwer, SPF `a mx`); (2) czas odpowiedzi nie jest podany w tekstach (Robert nie podał); (3) treść polityki prywatności nie była oceniana przez prawnika; (4) zdarzenia GA4 formularza i link ze stron usług nie zrobione; (5) wersja EN.
+
+**🎯 Następny krok:** przegląd (`/code-review` wysoki, `/security-review`), poprawki, potem zgoda Roberta na `npm run wdroz -- --wgraj` i test prawdziwego zgłoszenia, na końcu scalenie `audyt-formularz` do `main`.
+
 ## 2026-11-27 17:50, Claude Code
 
 **✅ Zmierzone (zrzuty Bing Webmaster Tools od Roberta, 27.11):** strona jest w BWT, `sitemap-index.xml` zaimportowana 11.11, odczyt 11.11 „Success”, ale „URLs discovered: 1” (sam wpis mapy podrzędnej). Site Explorer: 0 zaindeksowanych adresów; skuteczność: 0 wyświetleń; zakładka IndexNow jeszcze bez danych. URL Inspection `https://robert-debicki.pl/`: **„Not discovered, the inspected URL is not known to Bing”**. Robert dodał `sitemap-0.xml` bezpośrednio (27.11, status „Processing”). Live URL strony głównej (17:21): **„URL can be indexed by Bing”**, „No SEO/GEO issues found”, rozpoznane JSON-LD i OpenGraph, czyli strona technicznie gotowa, Bing jej jeszcze nie odwiedził. Serwer bez przeszkód (curl): `robots.txt` `Allow: /`, strona, obie mapy 200 dla user-agenta bingbot.

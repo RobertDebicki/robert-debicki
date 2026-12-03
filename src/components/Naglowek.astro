@@ -6,6 +6,7 @@ import { maListe } from '../lib/wpisy';
 import { maListeReferencji } from '../lib/referencje';
 import { maUslugi, prefiksUslug } from '../lib/uslugi';
 import { adresRekrutera, rekruter } from '../lib/rekruter';
+import { adresAudytu, audyt } from '../lib/audyt';
 
 interface Props {
   jezyk: Jezyk;
@@ -19,10 +20,12 @@ const maWpisy = await maListe(jezyk);
 const maReferencje = await maListeReferencji(jezyk);
 const saUslugi = await maUslugi(jezyk);
 const maRekrutera = (await rekruter(jezyk)) !== undefined;
+const adresAudyt = (await audyt(jezyk)) ? adresAudytu(jezyk) : undefined;
 // Kolejność i barwy jak w zatwierdzonym podglądzie docs/makieta/uslugi.html. Sekcja Doświadczenie zostaje na stronie
 // głównej, ale bez linku w menu: rekruter ma swoją podstronę.
 const menu: [string, string, string][] = [
   ...(saUslugi ? [[prefiksUslug(jezyk), e.uslugi, 'var(--c)'] as [string, string, string]] : []),
+  ...(adresAudyt ? [[adresAudyt, 'Audyt', 'var(--m)'] as [string, string, string]] : []),
   [`${baza}#wdrozenia`, e.wdrozenia, 'var(--m)'],
   [`${baza}#teraz`, e.projekty, 'var(--y)'],
   ...(maRekrutera ? [[adresRekrutera(jezyk), e.dlaRekruterow, 'var(--ink)'] as [string, string, string]] : []),

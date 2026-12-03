@@ -173,6 +173,51 @@ const rekruter = z.object({
   projekty: z.array(z.string()).max(3, { error: 'Podstrona rekrutera: najwyżej trzy projekty.' }).default([]),
 });
 
+
+/**
+ * Podstrona „Bezpłatny audyt” (`/audyt/`, na razie tylko PL). Teksty z ustawień; etykiety pól formularza (Imię, Dalej)
+ * są w `src/lib/audyt-etykiety.ts`, jak etykiety interfejsu w `jezyki.ts`. Bez tego bloku podstrona i linki do niej nie powstają.
+ */
+const audyt = z.object({
+  tytulSeo,
+  opis: opisSeo,
+  tytul: z.string(),
+  rola: z.string(),
+  rolaWyroznienie: z.string(),
+  wstep: z.string(),
+  akapit: z.string(),
+  karta: z.object({ okres: z.string(), wiersze: wierszeKarty }),
+  przyciski: z.object({ zamow: z.string(), wynik: z.string() }),
+  rodzaje: z.object({
+    tytul: z.string(),
+    pozycje: z.array(z.object({ nazwa: z.string(), tytul: z.string(), opis: z.string(), wynik: z.string() })).length(2, { error: 'Dwa rodzaje audytu: procesów i strony.' }),
+  }),
+  wynik: z.object({
+    tytul: z.string(),
+    wstep: z.string(),
+    procesy: z.object({
+      naglowek: z.string(),
+      problem: z.string(),
+      opcje: z.array(z.object({ nazwa: z.string(), opis: z.string(), naklad: z.string(), polecenie: z.string().optional() })).min(2).max(4),
+    }),
+    strona: z.object({
+      naglowek: z.string(),
+      podpis: z.string(),
+      ustalenia: z.array(z.object({ priorytet: z.enum(['pilne', 'wazne', 'pozniej']), tekst: z.string() })).min(2),
+      notka: z.string(),
+    }),
+  }),
+  kroki: z.object({ tytul: z.string(), pozycje: z.array(pozycjaTekstu).length(4, { error: 'Cztery kroki audytu.' }) }),
+  formularz: z.object({
+    tytul: z.string(),
+    wstep: z.string(),
+    podpowiedzi: z.array(z.string()).min(1).max(6),
+    sukces: z.object({ tytul: z.string(), tekst: z.string() }),
+    awaria: z.string(),
+    notka: z.string(),
+  }),
+});
+
 /** Ustawienia strony głównej: teksty sekcji, które nie są pozycjami kolekcji. Wymagane wszystkie pola poza nagłówkiem usług i podstroną rekrutera. */
 export const ustawienia = z.object({
   otwarcie: z.object({
@@ -202,6 +247,8 @@ export const ustawienia = z.object({
   }),
   /** Bez tego bloku podstrona rekrutera i linki do niej nie powstają. */
   rekruter: rekruter.optional(),
+  /** Bez tego bloku podstrona /audyt/ i linki do niej nie powstają. */
+  audyt: audyt.optional(),
   kontakt: z.object({
     tytul: z.string(),
     wstep: z.string(),

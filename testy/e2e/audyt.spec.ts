@@ -1,0 +1,163 @@
+// Podstrona /audyt/ na prawdziwej treści (port 4399). Wysyłkę podmienia atrapa, prawdziwy skrypt PHP sprawdzają
+// testy/jednostkowe/wyslij-audyt-php.test.ts.
+import { test, expect, type Page } from '@playwright/test';
+
+const ADRES = '**/wyslij-audyt.php';
+
+async function przejdzDoKroku4(page: Page) {
+  await page.goto('/audyt/');
+  await page.locator('#formularz-dalej').click(); // krok 1 -> 2
+  await page.locator('#problem').fill('Co tydzień przepisujemy zamówienia z maili do arkusza.');
+  await page.locator('#formularz-dalej').click(); // krok 2 -> 3
+  await page.locator('#branza').fill('Produkcja mebli');
+  await page.locator('#formularz-dalej').click(); // krok 3 -> 4
+}
+
+test('strona audytu: H1, title, canonical, okruszki, pozycja w menu', async ({ page }) => {
+  await page.goto('/audyt/');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveText('Bezpłatny audyt: gdzie Twoja firma traci czas i klientów');
+  await expect(page).toHaveTitle('Bezpłatny audyt procesów i strony internetowej');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://robert-debicki.pl/audyt/');
+  await expect(page.locator('.okruszki')).toContainText('Bezpłatny audyt');
+  await expect(page.locator('#menu a[href="/audyt/"]')).toHaveText('Audyt');
+  await expect(page.locator('.opcja')).toHaveCount(3);
+  await expect(page.locator('.road.cztery li')).toHaveCount(4);
+});
+
+test('formularz: krok 1 ma wybrany pierwszy rodzaj, pole adresu strony jest ukryte dla procesów', async ({ page }) => {
+  await page.goto('/audyt/');
+  await expect(page.locator('input[name=typ]:checked')).toHaveValue('procesy');
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#www')).toBeHidden();
+  await expect(page.locator('#problem')).toBeVisible();
+});
+
+test('formularz: wybór „Stronę internetową” pokazuje adres, ukrywa opis problemu i wymaga adresu', async ({ page }) => {
+  await page.goto('/audyt/');
+  await page.getByText('Stronę internetową', { exact: true }).click();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#problem')).toBeHidden();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#blad-www')).toContainText('https://');
+  await page.locator('#www').fill('https://firma.pl');
+  await expect(page.locator('#blad-www')).toHaveText('');
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#formularz-krok')).toHaveText('Krok 3 z 4');
+});
+
+test('formularz: puste pola kroku 2 i 4 pokazują błędy i nie przepuszczają dalej', async ({ page }) => {
+  await page.goto('/audyt/');
+  await page.locator('#formularz-dalej').click();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#blad-problem')).not.toHaveText('');
+  await expect(page.locator('#problem')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#formularz-krok')).toHaveText('Krok 2 z 4');
+  await page.locator('#problem').fill('Co tydzień przepisujemy dane z maili.');
+  await page.locator('#formularz-dalej').click();
+  await page.locator('#branza').fill('Szkolenia');
+  await page.locator('#formularz-dalej').click();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#blad-imie')).not.toHaveText('');
+  await expect(page.locator('#blad-email')).not.toHaveText('');
+  await expect(page.locator('#blad-zgoda')).not.toHaveText('');
+  await expect(page.locator('#formularz-ok')).toBeHidden();
+});
+
+test('formularz: podpowiedź dopisuje się do opisu problemu', async ({ page }) => {
+  await page.goto('/audyt/');
+  await page.locator('#formularz-dalej').click();
+  await page.locator('.chip').first().click();
+  await expect(page.locator('#problem')).toHaveValue(/Przepisujemy dane ręcznie\./);
+});
+
+test('formularz: poprawne zgłoszenie wysyła JSON bez zbędnych pól i pokazuje podziękowanie', async ({ page }) => {
+  let wyslane: Record<string, unknown> | undefined;
+  await page.route(ADRES, async (route) => {
+    wyslane = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
+  });
+  await przejdzDoKroku4(page);
+  await page.locator('#imie').fill('Anna');
+  await page.locator('#pole-email').fill('anna@firma.pl');
+  await page.locator('#zgoda-kontakt').check();
+  await page.waitForTimeout(3100); // serwer odrzuca zgłoszenia wysłane szybciej niż po 3 s od otwarcia strony
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#formularz-ok')).toBeVisible();
+  await expect(page.locator('#formularz-ok h3')).toHaveText('Dziękuję, zgłoszenie dotarło.');
+  expect(wyslane).toMatchObject({ typ: 'procesy', imie: 'Anna', email: 'anna@firma.pl', branza: 'Produkcja mebli', zgoda: true, pole_kontrolne: '' });
+  expect(typeof wyslane!.trwalo).toBe('number');
+  expect(wyslane!.www).toBe('');
+});
+
+test('formularz: błąd serwera pokazuje komunikat z adresem, a dane zostają w formularzu', async ({ page }) => {
+  await page.route(ADRES, (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ ok: false, blad: 'x' }) }));
+  await przejdzDoKroku4(page);
+  await page.locator('#imie').fill('Anna');
+  await page.locator('#pole-email').fill('anna@firma.pl');
+  await page.locator('#zgoda-kontakt').check();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#formularz-awaria')).toContainText('Nie udało się wysłać zgłoszenia');
+  await expect(page.locator('#imie')).toHaveValue('Anna');
+  await expect(page.locator('#formularz-ok')).toBeHidden();
+  await expect(page.locator('#formularz-dalej')).toBeEnabled();
+});
+
+test('formularz: brak sieci pokazuje ten sam komunikat awaryjny', async ({ page }) => {
+  await page.route(ADRES, (route) => route.abort());
+  await przejdzDoKroku4(page);
+  await page.locator('#imie').fill('Anna');
+  await page.locator('#pole-email').fill('anna@firma.pl');
+  await page.locator('#zgoda-kontakt').check();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#formularz-awaria')).toContainText('Nie udało się wysłać zgłoszenia');
+});
+
+test('pole-pułapka jest poza ekranem, bez fokusu z klawiatury, a puste', async ({ page }) => {
+  await page.goto('/audyt/');
+  const pole = page.locator('input[name=pole_kontrolne]');
+  await expect(pole).toHaveAttribute('tabindex', '-1');
+  await expect(pole).toHaveValue('');
+  expect((await pole.boundingBox())!.x).toBeLessThan(-1000);
+});
+
+test('bez JavaScriptu formularz pokazuje komunikat zamiast przycisków', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:4399' });
+  const page = await ctx.newPage();
+  await page.goto('/audyt/');
+  await expect(page.locator('.bez-js')).toBeVisible();
+  await expect(page.locator('#formularz-nawig')).toBeHidden();
+  await ctx.close();
+});
+
+for (const szerokosc of [360, 390, 1024, 1440]) {
+  test(`brak przewijania w bok na /audyt/ przy ${szerokosc} px`, async ({ page }) => {
+    await page.setViewportSize({ width: szerokosc, height: 800 });
+    await page.goto('/audyt/');
+    const nadmiar = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(nadmiar).toBeLessThanOrEqual(0);
+  });
+}
+
+test('zdarzenie GA4 wyslano_formularz_audytu trafia do dataLayer tylko po zgodzie na analitykę', async ({ browser }) => {
+  const sprawdz = async (zgoda: 'tak' | 'nie') => {
+    const ctx = await browser.newContext({
+      baseURL: 'http://localhost:4399',
+      storageState: { cookies: [], origins: [{ origin: 'http://localhost:4399', localStorage: [{ name: 'zgoda-analityka', value: zgoda }] }] },
+    });
+    const page = await ctx.newPage();
+    await page.route('**/googletagmanager.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await page.route(ADRES, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+    await przejdzDoKroku4(page);
+    await page.locator('#imie').fill('Anna');
+    await page.locator('#pole-email').fill('anna@firma.pl');
+    await page.locator('#zgoda-kontakt').check();
+    await page.locator('#formularz-dalej').click();
+    await expect(page.locator('#formularz-ok')).toBeVisible();
+    const zdarzenia = await page.evaluate(() => (window as unknown as { dataLayer: { event?: string }[] }).dataLayer.filter((x) => x.event === 'wyslano_formularz_audytu').length);
+    await ctx.close();
+    return zdarzenia;
+  };
+  expect(await sprawdz('tak')).toBe(1);
+  expect(await sprawdz('nie')).toBe(0);
+});

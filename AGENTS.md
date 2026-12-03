@@ -28,13 +28,16 @@ npm run wdroz -- --na-sucho   # hosting home.pl (FTPS): lista plików; też --li
 | `.claude/skills/wpis-rd/` | Skill `/wpis-rd`: wpis, usługa, karta wdrożenia albo projektu według zasad DNK, potem EN i commit |
 | `skrypty/dnk.ts`, `skrypty/analizator.ts` | Kontrola wpisu i usługi według zasad DNK; okienka do jego analizatora |
 | `docs/makieta/index.html` | Źródło prawdy wyglądu |
+| `docs/makieta/audyt.html` | Zatwierdzony wygląd podstrony `/audyt/` (03.12.2026) |
+| `src/components/StronaAudytu.astro`, `FormularzAudytu.astro`, `src/scripts/audyt-formularz.ts`, `src/lib/formularz-audytu.ts` | Podstrona audytu i formularz krokowy. Teksty: blok `audyt` w `src/content/ustawienia/pl.md` (edytowalne w panelu); napisy interfejsu formularza: `src/lib/audyt-etykiety.ts` |
+| `public/wyslij-audyt.php` | Skrypt wysyłający zgłoszenie z formularza mailem na `office@robert-debicki.pl` (stała `AUDYT_DO`). Bez zapisu zgłoszeń. Testy: `testy/jednostkowe/wyslij-audyt-php.test.ts` (wymagają `php` w CLI), `testy/e2e/audyt.spec.ts`. Wgrywa się razem z `dist/`; lokalny test: `AUDYT_PLIK_TESTOWY=/tmp/poczta.txt AUDYT_ORIGIN_LOKALNY=http://localhost:8765 php -S localhost:8765 -t dist` |
 | `docs/superpowers/specs/`, `plans/` | Projekt i plan budowy |
 | `CHANGELOG.md` | Stan pracy; wpis przy każdym commicie |
 
 ## Twarde zasady
 Zakazane w treści i wyglądzie (porażka, nawet jeśli technicznie działa):
 - Wygląd jak szablon: siatka kropek, `// komentarze`, zielony neon, Inter, Space Grotesk, karty z poświatą.
-- Treść spoza zakresu. Zakres treści: automatyzacja procesów, AI i kod. Kontrola treści (`npm run sprawdz:tresc`) pilnuje listy wzorców zapisanej jako skróty (`WZORCE` w `skrypty/sprawdz-tresc.ts`); jawnej listy nie wpisujemy do repozytorium.
+- Treść spoza zakresu. Zakres treści: automatyzacja procesów, AI i kod oraz (wyjątek, decyzja Roberta 03.12.2026) audyt strony internetowej na podstronie `/audyt/`. Kontrola treści (`npm run sprawdz:tresc`) pilnuje listy wzorców zapisanej jako skróty (`WZORCE` w `skrypty/sprawdz-tresc.ts`); jawnej listy nie wpisujemy do repozytorium.
 - Liczba projektów w treści.
 - Nazwy klientów przy wdrożeniach i projektach. Klientów opisujemy branżą.
 - Fakty, których Robert nie podał. Bez zmyślonych metryk.
