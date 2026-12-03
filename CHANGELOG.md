@@ -1,3 +1,9 @@
+## 2026-12-03 22:36, Claude Code
+
+**✅ Potwierdzone przez Roberta:** wszystkie maile testowe z formularza dotarły na `office@robert-debicki.pl`.
+**✅ Zrobione:** IndexNow po dzisiejszych wgraniach (wcześniej pominięty): `npx tsx skrypty/indexnow.ts`, odpowiedź 200 dla 40/40 adresów, w tym `/audyt/` i `/en/free-audit/`. Obie strony są w `sitemap-0.xml`, mają własny `canonical` i nie mają `noindex`.
+**🎯 Następny krok:** Robert prosi w Google Search Console o indeksowanie `/audyt/` i `/en/free-audit/`.
+
 ## 2026-12-03 22:35, Claude Code
 
 **✅ Zrobione (za zgodą Roberta: „wgraj i wypchnij”):** gałąź `audyt-en` scalona do `main` i usunięta lokalnie; `npm test` 296 zaliczonych; wdrożenie: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T21-32-17-259Z`, 236 plików, odbiór w całości zgodny. Push `main`.
