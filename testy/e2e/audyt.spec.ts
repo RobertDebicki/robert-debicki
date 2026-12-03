@@ -1,8 +1,17 @@
 // Podstrona /audyt/ na prawdziwej treści (port 4399). Wysyłkę podmienia atrapa, prawdziwy skrypt PHP sprawdzają
 // testy/jednostkowe/wyslij-audyt-php.test.ts.
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Route } from '@playwright/test';
 
 const ADRES = '**/wyslij-audyt.php';
+
+/** Atrapa skryptu: GET wydaje żeton z bardzo łatwym zadaniem, POST obsługuje podany test. */
+async function atrapa(page: Page, post: (route: Route) => unknown) {
+  await page.route(ADRES, (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, zeton: 'z', trudnosc: 1 }) })
+      : post(route),
+  );
+}
 
 async function przejdzDoKroku4(page: Page) {
   await page.goto('/audyt/');
@@ -73,7 +82,7 @@ test('formularz: podpowiedź dopisuje się do opisu problemu', async ({ page }) 
 
 test('formularz: poprawne zgłoszenie wysyła JSON bez zbędnych pól i pokazuje podziękowanie', async ({ page }) => {
   let wyslane: Record<string, unknown> | undefined;
-  await page.route(ADRES, async (route) => {
+  await atrapa(page, async (route) => {
     wyslane = route.request().postDataJSON();
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
@@ -86,12 +95,13 @@ test('formularz: poprawne zgłoszenie wysyła JSON bez zbędnych pól i pokazuje
   await expect(page.locator('#formularz-ok')).toBeVisible();
   await expect(page.locator('#formularz-ok h3')).toHaveText('Dziękuję, zgłoszenie dotarło.');
   expect(wyslane).toMatchObject({ typ: 'procesy', imie: 'Anna', email: 'anna@firma.pl', branza: 'Produkcja mebli', zgoda: true, pole_kontrolne: '' });
-  expect(typeof wyslane!.trwalo).toBe('number');
+  expect(wyslane).toMatchObject({ zeton: 'z' });
+  expect(typeof wyslane!.praca).toBe('number');
   expect(wyslane!.www).toBe('');
 });
 
 test('formularz: błąd serwera pokazuje komunikat z adresem, a dane zostają w formularzu', async ({ page }) => {
-  await page.route(ADRES, (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ ok: false, blad: 'x' }) }));
+  await atrapa(page, (route) => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ ok: false, blad: 'x' }) }));
   await przejdzDoKroku4(page);
   await page.locator('#imie').fill('Anna');
   await page.locator('#pole-email').fill('anna@firma.pl');
@@ -104,7 +114,7 @@ test('formularz: błąd serwera pokazuje komunikat z adresem, a dane zostają w 
 });
 
 test('formularz: brak sieci pokazuje ten sam komunikat awaryjny', async ({ page }) => {
-  await page.route(ADRES, (route) => route.abort());
+  await atrapa(page, (route) => route.abort());
   await przejdzDoKroku4(page);
   await page.locator('#imie').fill('Anna');
   await page.locator('#pole-email').fill('anna@firma.pl');
@@ -147,7 +157,7 @@ test('zdarzenie GA4 wyslano_formularz_audytu trafia do dataLayer tylko po zgodzi
     });
     const page = await ctx.newPage();
     await page.route('**/googletagmanager.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
-    await page.route(ADRES, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+    await atrapa(page, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
     await przejdzDoKroku4(page);
     await page.locator('#imie').fill('Anna');
     await page.locator('#pole-email').fill('anna@firma.pl');
@@ -219,7 +229,7 @@ test('EN: błędy pól po angielsku, a rozmiary firmy mają angielską etykietę
 
 test('EN: wysyłka niesie język strony, podziękowanie po angielsku, zdarzenie GA4 to samo co w PL', async ({ page }) => {
   let wyslane: Record<string, unknown> | undefined;
-  await page.route(ADRES, async (route) => {
+  await atrapa(page, async (route) => {
     wyslane = route.request().postDataJSON();
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
@@ -240,7 +250,7 @@ test('EN: komunikaty błędów serwera po angielsku (limit, za szybko, awaria)',
     [502, 'wysylka', 'could not be sent'],
   ];
   for (const [status, kod, tekst] of przypadki) {
-    await page.route(ADRES, (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ ok: false, kod, blad: 'po polsku' }) }));
+    await atrapa(page, (r) => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ ok: false, kod, blad: 'po polsku' }) }));
     await krok4En(page);
     await page.locator('#imie').fill('Anna');
     await page.locator('#pole-email').fill('anna@firma.pl');
@@ -253,7 +263,7 @@ test('EN: komunikaty błędów serwera po angielsku (limit, za szybko, awaria)',
 });
 
 test('PL: ten sam kod błędu serwera daje komunikat po polsku', async ({ page }) => {
-  await page.route(ADRES, (r) => r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, kod: 'limit', blad: 'x' }) }));
+  await atrapa(page, (r) => r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ ok: false, kod: 'limit', blad: 'x' }) }));
   await przejdzDoKroku4(page);
   await page.locator('#imie').fill('Anna');
   await page.locator('#pole-email').fill('anna@firma.pl');
@@ -261,3 +271,35 @@ test('PL: ten sam kod błędu serwera daje komunikat po polsku', async ({ page }
   await page.locator('#formularz-dalej').click();
   await expect(page.locator('#formularz-awaria')).toContainText('Za dużo zgłoszeń');
 });
+
+test('żeton odrzucony przez serwer: formularz sam bierze nowy i ponawia raz', async ({ page }) => {
+  let prob = 0;
+  await atrapa(page, (r) =>
+    r.fulfill(++prob === 1
+      ? { status: 400, contentType: 'application/json', body: JSON.stringify({ ok: false, kod: 'zeton' }) }
+      : { status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await przejdzDoKroku4(page);
+  await page.locator('#imie').fill('Anna');
+  await page.locator('#pole-email').fill('anna@firma.pl');
+  await page.locator('#zgoda-kontakt').check();
+  await page.locator('#formularz-dalej').click();
+  await expect(page.locator('#formularz-ok')).toBeVisible({ timeout: 15_000 });
+  expect(prob).toBe(2);
+});
+
+for (const [adres, tekst] of [['/audyt/', 'Usuń linki'], ['/en/free-audit/', 'Remove links']] as const) {
+  test(`odrzucona treść spamowa pokazuje komunikat na ${adres}`, async ({ page }) => {
+    await atrapa(page, (r) => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ ok: false, kod: 'tresc' }) }));
+    await page.goto(adres);
+    await page.locator('#formularz-dalej').click();
+    await page.locator('#problem').fill('Opis problemu z wieloma linkami.');
+    await page.locator('#formularz-dalej').click();
+    await page.locator('#branza').fill('X');
+    await page.locator('#formularz-dalej').click();
+    await page.locator('#imie').fill('Anna');
+    await page.locator('#pole-email').fill('anna@firma.pl');
+    await page.locator('#zgoda-kontakt').check();
+    await page.locator('#formularz-dalej').click();
+    await expect(page.locator('#formularz-awaria')).toContainText(tekst, { timeout: 15_000 });
+  });
+}

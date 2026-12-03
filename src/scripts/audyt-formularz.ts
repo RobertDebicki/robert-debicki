@@ -1,4 +1,5 @@
 import { etykietyAudytu } from '../lib/audyt-etykiety';
+import { rozwiazZadanie } from '../lib/zeton';
 import { blednePola, zgloszenieZFormularza, type Bledy, type Zgloszenie } from '../lib/formularz-audytu';
 
 const KROKI: (keyof Zgloszenie)[][] = [['typ'], ['problem', 'www', 'cel'], ['branza', 'wielkosc', 'narzedzia'], ['imie', 'email', 'telefon', 'zgoda']];
@@ -9,7 +10,6 @@ if (f) {
   f.dataset.js = '';
   const jez = f.dataset.jezyk === 'en' ? 'en' : 'pl';
   const E = etykietyAudytu(jez);
-  const otwarto = Date.now();
   const kroki = [...f.querySelectorAll<HTMLElement>('.krok')];
   const postep = [...f.querySelectorAll<HTMLElement>('.prog i')];
   const licznik = document.getElementById('formularz-krok')!;
@@ -54,16 +54,34 @@ if (f) {
     return !pola.some((p) => b[p]);
   }
 
-  async function wyslij() {
+  // Żeton pobieramy, gdy ktoś zaczyna wypełniać formularz, i rozwiązujemy zadanie w tle.
+  type Zeton = { zeton: string; praca: number; od: number };
+  let przygotowanie: Promise<Zeton> | null = null;
+  function przygotuj(): Promise<Zeton> {
+    przygotowanie ??= (async () => {
+      const odp = await fetch(ADRES, { cache: 'no-store' });
+      const od = Date.now();
+      const z = (await odp.json()) as { zeton?: string; trudnosc?: number };
+      if (!z.zeton || !z.trudnosc) throw new Error('brak żetonu');
+      return { zeton: z.zeton, praca: await rozwiazZadanie(z.zeton, z.trudnosc), od };
+    })();
+    przygotowanie.catch(() => { przygotowanie = null; });
+    return przygotowanie;
+  }
+
+  async function wyslij(ponowienie = false) {
     const z = zgloszenieZFormularza(new FormData(f!));
     // Pola ukryte dla wybranego rodzaju audytu nie jadą na serwer (zostałyby po zmianie wyboru w kroku 1).
     if (z.typ === 'procesy') z.www = '';
     if (z.typ === 'strona') z.problem = '';
-    const dane = { ...z, jezyk: jez, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), trwalo: Date.now() - otwarto };
     dalej.disabled = true;
     dalej.textContent = dalej.dataset.wysylanie!;
     awaria.textContent = '';
     try {
+      const { zeton, praca, od } = await przygotuj();
+      // Serwer odrzuca żeton młodszy niż 3 s (liczone w pełnych sekundach), więc w razie potrzeby czekamy.
+      await new Promise((r) => setTimeout(r, Math.max(0, 4000 - (Date.now() - od))));
+      const dane = { ...z, jezyk: jez, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), zeton, praca };
       const odp = await fetch(ADRES, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dane) });
       const json = (await odp.json().catch(() => ({}))) as { ok?: boolean; kod?: string; pola?: string[] };
       if (odp.ok && json.ok) {
@@ -76,6 +94,9 @@ if (f) {
         document.dispatchEvent(new CustomEvent('zdarzenie-analityki', { detail: 'wyslano_formularz_audytu' }));
         return;
       }
+      // Błąd w polach nie zużywa żetonu; w pozostałych przypadkach następna próba bierze nowy.
+      if (json.kod !== 'pola' && json.kod !== 'tresc') przygotowanie = null;
+      if (json.kod === 'zeton' && !ponowienie) return await wyslij(true);
       if (json.pola?.length) {
         const krok = KROKI.findIndex((k) => k.some((p) => json.pola!.includes(p)));
         if (krok >= 0) { i = krok; pokaz(); sprawdzKrok(krok); }
@@ -88,7 +109,7 @@ if (f) {
         if (!json.pola.some((p) => document.getElementById(`blad-${p}`))) awaria.textContent = f!.dataset.awaria!;
         return;
       }
-      awaria.textContent = json.kod === 'za-szybko' ? E.formularz.zaSzybko : json.kod === 'limit' ? E.formularz.limit : f!.dataset.awaria!;
+      awaria.textContent = json.kod === 'tresc' ? E.formularz.spam : json.kod === 'za-szybko' ? E.formularz.zaSzybko : json.kod === 'limit' ? E.formularz.limit : f!.dataset.awaria!;
     } catch {
       awaria.textContent = f!.dataset.awaria!;
     } finally {
@@ -121,6 +142,7 @@ if (f) {
     el.setAttribute('aria-invalid', 'false');
   };
   f.addEventListener('input', czysc);
+  f.addEventListener('focusin', () => void przygotuj().catch(() => {}), { once: true });
   f.addEventListener('change', czysc);
   f.addEventListener('submit', (e) => e.preventDefault());
   pokaz();

@@ -11,5 +11,9 @@ if (!empty($we['wysylka_zawodzi'])) {
     $wyslij = function () use (&$wyslane): bool { return false; };
 }
 $katalog = $we['katalog'];
+if (($we['akcja'] ?? '') === 'zeton') {
+    echo json_encode(audyt_wydaj_zeton($katalog, $we['teraz']));
+    exit;
+}
 [$status, $odp] = audyt_obsluz($we['body'], $we['serwer'], $we['ip'], $wyslij, $katalog, $we['teraz']);
 echo json_encode(['status' => $status, 'odp' => $odp, 'wyslane' => $wyslane], JSON_UNESCAPED_UNICODE);

@@ -1,3 +1,9 @@
+## 2026-12-04 00:15, Claude Code
+
+**✅ Zrobione (za prośbą Roberta; gałąź `audyt-en`, niewgrane):** ochrona formularza przed spambotami bez usług zewnętrznych. Czas wypełniania liczy teraz serwer (podpisany, jednorazowy żeton z GET, ważny 2 h, minimum 3 s) zamiast przeglądarki; zadanie SHA-256 (15 zerowych bitów) rozwiązywane w tle; odrzucanie znaczników HTML i BBCode, więcej niż 2 linków w opisie i linku w imieniu lub branży. Zostają: pole-pułapka, kontrola Origin, limity 5 na IP i 60 łącznie na godzinę. Serwer zapisuje dodatkowo tylko numery zużytych żetonów (bez danych osobowych), do 2 h.
+**✅ Sprawdzone:** `npm test` 293 zaliczone (1 pominięty); e2e 222 zaliczone (1 pominięty) na kopii z portami 4699/4700; pełna ścieżka przeglądarka i prawdziwy PHP lokalnie w PL i EN (2,2 s i 1,8 s od „Wyślij” do podziękowania); POST bez żetonu odrzucony; sekrety 0, wzorce 0.
+**🚧 Ograniczenie i do sprawdzenia:** nie zatrzyma człowieka ani bota z prawdziwą przeglądarką. Po wgraniu trzeba wysłać zgłoszenie testowe: żeton wymaga zapisu w katalogu tymczasowym hostingu (klucz `sol.key`); gdyby zapis nie działał, każde zgłoszenie byłoby odrzucane. Jeśli spam będzie przychodził: Cloudflare Turnstile.
+
 ## 2026-12-03 23:40, Claude Code
 
 **✅ Zrobione (gałąź `audyt-en`, niewgrane):** angielska wersja audytu `/en/free-audit/` (blok `audyt` w `en.md`, etykiety i komunikaty błędów w obu językach, kody błędów ze skryptu PHP, pole `jezyk` i znacznik `[EN]` w temacie maila, polityka prywatności EN, `hreflang`, przełącznik, menu, strony audytu w `llms.txt`). Reguła Roberta „każda strona w PL i EN” w `AGENTS.md`. Przegląd świeżego agenta: 0 błędów wysokich i średnich, 3 niskie poprawione.

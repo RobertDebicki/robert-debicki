@@ -15,6 +15,9 @@ const AUDYT_MIN_SEKUND = 3;                         // człowiek nie wypełni cz
 const AUDYT_LIMIT = 5;                              // zgłoszeń z jednego IP na godzinę
 const AUDYT_LIMIT_GLOBALNY = 60;                    // wszystkich zgłoszeń na godzinę (ochrona skrzynki i limitu wysyłki hostingu)
 const AUDYT_OKNO = 3600;
+const AUDYT_ZETON_WAZNY = 2 * 3600;                 // tyle sekund formularz może leżeć otwarty z jednym żetonem
+const AUDYT_TRUDNOSC = 15;                          // liczba zerowych bitów w zadaniu: ułamek sekundy dla człowieka, koszt dla masowej wysyłki
+const AUDYT_MAX_LINKOW = 2;
 const AUDYT_ZNAKI_ADRESU = '[^\\s@<>,;"()]';        // bez białych znaków i znaków, które w nagłówku maila mogłyby dopisać drugi adres
 
 const AUDYT_RODZAJE = ['procesy' => 'Audyt procesów', 'strona' => 'Audyt strony', 'oba' => 'Audyt procesów i strony'];
@@ -113,6 +116,56 @@ function audyt_limit_przekroczony(string $katalog, string $ip, int $teraz): bool
 }
 
 /**
+ * Żeton formularza: czas wydania, losowy numer i podpis kluczem serwera. Czas wypełniania liczymy więc po stronie serwera
+ * (przeglądarka nie może go sfałszować), a numer pozwala odrzucić drugie użycie.
+ * @return array{zeton:string,trudnosc:int}
+ */
+function audyt_wydaj_zeton(string $katalog, int $teraz): array
+{
+    if (!is_dir($katalog)) @mkdir($katalog, 0700, true);
+    $dane = $teraz . '.' . bin2hex(random_bytes(16));
+    return ['zeton' => $dane . '.' . hash_hmac('sha256', 'zeton:' . $dane, audyt_sol($katalog)), 'trudnosc' => AUDYT_TRUDNOSC];
+}
+
+/** @return array{0:int,1:string}|null czas wydania i numer żetonu, gdy podpis i rozwiązanie zadania są poprawne */
+function audyt_sprawdz_zeton(string $zeton, $praca, string $katalog): ?array
+{
+    if (preg_match('/^(\d{1,12})\.([0-9a-f]{32})\.([0-9a-f]{64})$/D', $zeton, $m) !== 1 || !is_int($praca) || $praca < 0) return null;
+    if (!hash_equals(hash_hmac('sha256', 'zeton:' . $m[1] . '.' . $m[2], audyt_sol($katalog)), $m[3])) return null;
+    $pierwsze = unpack('N', hash('sha256', $zeton . ':' . $praca, true))[1];
+    if (($pierwsze >> (32 - AUDYT_TRUDNOSC)) !== 0) return null;
+    return [(int) $m[1], $m[2]];
+}
+
+/** Zapisuje numer żetonu jako zużyty (bez żadnych danych zgłoszenia). False, gdy był już użyty. Przy okazji usuwa stare wpisy. */
+function audyt_zuzyj_zeton(string $katalog, string $numer, int $teraz): bool
+{
+    $dir = $katalog . '/zetony';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) return true;
+    $n = 0;
+    foreach (glob($dir . '/*') ?: [] as $stary) {
+        if (++$n > 300) break;
+        if ((int) @file_get_contents($stary) < $teraz - AUDYT_ZETON_WAZNY) @unlink($stary);
+    }
+    $f = @fopen($dir . '/' . $numer, 'x');
+    if ($f === false) return !file_exists($dir . '/' . $numer);
+    fwrite($f, (string) $teraz);
+    fclose($f);
+    return true;
+}
+
+/** Typowe cechy spamu: znaczniki HTML i BBCode, dużo linków, link tam, gdzie powinno być imię albo branża. */
+function audyt_spam(array $d): bool
+{
+    $link = '~(https?://|www\.)~i';
+    $opisy = implode("\n", [audyt_tekst($d, 'problem'), audyt_tekst($d, 'cel'), audyt_tekst($d, 'narzedzia')]);
+    $wszystko = $opisy . "\n" . audyt_tekst($d, 'imie') . "\n" . audyt_tekst($d, 'branza');
+    if (preg_match('~<\s*/?\s*[a-z][^>]*>|\[/?url~i', $wszystko) === 1) return true;
+    if (preg_match_all('~(?:https?://(?:www\.)?|www\.)~i', $opisy) > AUDYT_MAX_LINKOW) return true;
+    return preg_match($link, audyt_tekst($d, 'imie')) === 1 || preg_match($link, audyt_tekst($d, 'branza')) === 1;
+}
+
+/**
  * @param callable(string,string,string,string):bool $wyslij  do, temat (już zakodowany), treść, nagłówki
  * @return array{0:int,1:array<string,mixed>} status HTTP i odpowiedź JSON
  */
@@ -135,15 +188,19 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
     if (!is_array($d)) return $blad(400, 'Nieprawidłowe dane.', 'dane');
 
     // Boty: pole-pułapka i zbyt szybkie wysłanie. Odpowiadamy sukcesem, żeby nie podpowiadać obejścia.
-    // `trwalo` to milisekundy od otwarcia strony, liczone w przeglądarce (różnica dwóch odczytów jej zegara, więc bez wpływu przesunięcia zegara).
-    $trwalo = $d['trwalo'] ?? null;
-    if (!is_int($trwalo) && !is_float($trwalo)) return $blad(400, 'Odśwież stronę i spróbuj ponownie.', 'odswiez');
-    if (audyt_tekst($d, 'pole_kontrolne') !== '') return [200, ['ok' => true]];
-    if ($trwalo < AUDYT_MIN_SEKUND * 1000) return $blad(429, 'Za szybko. Odczekaj chwilę i wyślij ponownie.', 'za-szybko');
+    if (audyt_tekst($d, 'pole_kontrolne') !== '') return [200, ['ok' => true]]; // pole-pułapka: udajemy sukces
+    $zeton = audyt_sprawdz_zeton(audyt_tekst($d, 'zeton'), $d['praca'] ?? null, $katalog);
+    if ($zeton === null) return $blad(400, 'Odśwież stronę i spróbuj ponownie.', 'zeton');
+    [$wydany, $numer] = $zeton;
+    $wiek = $teraz - $wydany;
+    if ($wiek < 0 || $wiek > AUDYT_ZETON_WAZNY) return $blad(400, 'Odśwież stronę i spróbuj ponownie.', 'zeton');
+    if ($wiek < AUDYT_MIN_SEKUND) return $blad(429, 'Za szybko. Odczekaj chwilę i wyślij ponownie.', 'za-szybko');
 
     $bledy = audyt_bledy($d);
     if ($bledy) return [400, ['ok' => false, 'blad' => 'Sprawdź pola formularza.', 'kod' => 'pola', 'pola' => $bledy]];
+    if (audyt_spam($d)) return $blad(400, 'Usuń linki i znaczniki z opisu i spróbuj ponownie.', 'tresc');
     if (audyt_limit_przekroczony($katalog, $ip, $teraz)) return $blad(429, 'Za dużo zgłoszeń. Spróbuj za godzinę albo napisz mailem.', 'limit');
+    if (!audyt_zuzyj_zeton($katalog, $numer, $teraz)) return $blad(400, 'Odśwież stronę i spróbuj ponownie.', 'zeton');
 
     $typ = audyt_tekst($d, 'typ');
     $en = audyt_tekst($d, 'jezyk') === 'en'; // wersja językowa strony, z której przyszło zgłoszenie
@@ -185,6 +242,12 @@ function audyt_uruchom(): void
     header('Content-Type: application/json; charset=UTF-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
+    $katalog = sys_get_temp_dir() . '/audyt-limit';
+    // GET wydaje żeton formularza (nie zawiera danych odwiedzającego).
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        echo json_encode(['ok' => true] + audyt_wydaj_zeton($katalog, time()));
+        return;
+    }
     $plikTestowy = getenv('AUDYT_PLIK_TESTOWY') ?: '';
     $wyslij = static function (string $do, string $temat, string $tresc, string $naglowki) use ($plikTestowy): bool {
         if ($plikTestowy !== '') {
@@ -197,7 +260,7 @@ function audyt_uruchom(): void
         $serwer['AUDYT_LOKALNIE'] = '1';
         $serwer['AUDYT_ORIGIN_LOKALNY'] = getenv('AUDYT_ORIGIN_LOKALNY') ?: '';
     }
-    [$status, $odp] = audyt_obsluz((string) file_get_contents('php://input', false, null, 0, AUDYT_MAX_BAJTOW + 1), $serwer, (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $wyslij, sys_get_temp_dir() . '/audyt-limit', time());
+    [$status, $odp] = audyt_obsluz((string) file_get_contents('php://input', false, null, 0, AUDYT_MAX_BAJTOW + 1), $serwer, (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $wyslij, $katalog, time());
     http_response_code($status);
     echo json_encode($odp, JSON_UNESCAPED_UNICODE);
 }

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,7 +20,6 @@ const dobre = () => ({
   telefon: '',
   zgoda: true,
   pole_kontrolne: '',
-  trwalo: 60_000,
 });
 const SERWER = { REQUEST_METHOD: 'POST', CONTENT_TYPE: 'application/json', HTTP_ORIGIN: 'https://robert-debicki.pl' };
 
@@ -28,8 +27,28 @@ let katalog = '';
 beforeEach(() => { katalog = mkdtempSync(join(tmpdir(), 'audyt-test-')); });
 afterEach(() => rmSync(katalog, { recursive: true, force: true }));
 
+function php(we: Record<string, unknown>) {
+  const w = spawnSync('php', ['testy/php/harness.php'], { input: JSON.stringify(we), encoding: 'utf8' });
+  if (w.status !== 0) throw new Error(`php: ${w.stderr || w.stdout}`);
+  return JSON.parse(w.stdout);
+}
+
+/** Liczba n, dla której SHA-256 z „żeton:n” zaczyna się od wymaganej liczby zer bitowych. */
+function rozwiaz(zeton: string, bity: number): number {
+  for (let n = 0; ; n++) {
+    const h = createHash('sha256').update(`${zeton}:${n}`).digest();
+    if (h.readUInt32BE(0) >>> (32 - bity) === 0) return n;
+  }
+}
+
+/** Świeży żeton wydany `wiek` sekund przed TERAZ wraz z rozwiązaniem zadania. */
+function zeton(wiek = 60) {
+  const z = php({ akcja: 'zeton', katalog, teraz: TERAZ - wiek }) as { zeton: string; trudnosc: number };
+  return { zeton: z.zeton, praca: rozwiaz(z.zeton, z.trudnosc) };
+}
+
 function uruchom(przeslij: Record<string, unknown>, nad: Record<string, unknown> = {}) {
-  const we = { body: JSON.stringify(przeslij), serwer: SERWER, ip: '203.0.113.5', teraz: TERAZ, katalog, ...nad };
+  const we = { body: JSON.stringify({ ...('zeton' in przeslij ? {} : zeton()), ...przeslij }), serwer: SERWER, ip: '203.0.113.5', teraz: TERAZ, katalog, ...nad };
   const w = spawnSync('php', ['testy/php/harness.php'], { input: JSON.stringify(we), encoding: 'utf8' });
   if (w.status !== 0) throw new Error(`php: ${w.stderr || w.stdout}`);
   return JSON.parse(w.stdout) as { status: number; odp: { ok: boolean; blad?: string; kod?: string }; wyslane: { do: string; temat: string; tresc: string; naglowki: string }[] };
@@ -53,18 +72,50 @@ describe('wyslij-audyt.php', () => {
     expect(r.status).toBe(200);
     expect(r.wyslane).toHaveLength(0);
   });
-  it('wysłanie szybciej niż po 3 sekundach: 429 z komunikatem, bez maila (człowiek może spróbować jeszcze raz)', () => {
-    const r = uruchom({ ...dobre(), trwalo: 1000 });
+  it('żeton młodszy niż 3 sekundy: 429, bez maila', () => {
+    const r = uruchom({ ...dobre(), ...zeton(1) });
     expect(r.status).toBe(429);
-    expect(r.odp.blad).toMatch(/Odczekaj/);
     expect(r.odp.kod).toBe('za-szybko');
     expect(r.wyslane).toHaveLength(0);
   });
-  it('czas z przeglądarki jest różnicą jej zegara: nie zależy od zegara serwera, ale musi być liczbą', () => {
-    expect(uruchom({ ...dobre(), trwalo: 3000 }).status).toBe(200);
-    expect(uruchom({ ...dobre(), trwalo: 'abc' }).status).toBe(400);
-    const { trwalo: _t, ...bez } = dobre();
-    expect(uruchom(bez).status).toBe(400);
+  it('brak żetonu, żeton podrobiony, przeterminowany albo z przyszłości: 400 z kodem „zeton”', () => {
+    const dobry = zeton();
+    for (const z of [
+      { zeton: '', praca: 0 },
+      { zeton: `${TERAZ - 60}.${randomUUID().replaceAll('-', '')}.${'0'.repeat(64)}`, praca: 0 },
+      { zeton: dobry.zeton.replace(/.$/, (c) => (c === '0' ? '1' : '0')), praca: dobry.praca },
+      zeton(3 * 3600),
+      zeton(-600),
+    ]) {
+      const r = uruchom({ ...dobre(), ...z });
+      expect(r.status).toBe(400);
+      expect(r.odp.kod).toBe('zeton');
+      expect(r.wyslane).toHaveLength(0);
+    }
+  });
+  it('złe rozwiązanie zadania: 400', () => {
+    const z = zeton();
+    let zle = 0;
+    while (createHash('sha256').update(`${z.zeton}:${zle}`).digest().readUInt32BE(0) >>> 17 === 0) zle++;
+    expect(uruchom({ ...dobre(), zeton: z.zeton, praca: zle }).odp.kod).toBe('zeton');
+    expect(uruchom({ ...dobre(), zeton: z.zeton, praca: 'x' }).odp.kod).toBe('zeton');
+  });
+  it('żetonu nie da się użyć drugi raz, a błąd w polach go nie zużywa', () => {
+    const z = zeton();
+    expect(uruchom({ ...dobre(), ...z, zgoda: false }).odp.kod).toBe('pola');
+    expect(uruchom({ ...dobre(), ...z }).status).toBe(200);
+    const drugi = uruchom({ ...dobre(), ...z });
+    expect(drugi.odp.kod).toBe('zeton');
+    expect(drugi.wyslane).toHaveLength(0);
+  });
+  it('treść spamowa (trzy linki, znaczniki, link w imieniu) jest odrzucana; jeden link przechodzi', () => {
+    const linki = 'http://a.pl https://b.pl www.c.pl i dużo tekstu';
+    for (const zle of [{ problem: linki }, { problem: 'Zobacz <a href=x>to</a> koniecznie' }, { cel: '[url=http://x.pl]tu[/url]' }, { imie: 'http://spam.pl' }, { branza: 'www.spam.pl' }]) {
+      const r = uruchom({ ...dobre(), ...zle });
+      expect(r.odp.kod).toBe('tresc');
+      expect(r.wyslane).toHaveLength(0);
+    }
+    expect(uruchom({ ...dobre(), problem: 'Nasz sklep https://sklep.pl wymaga przepisywania zamówień.' }).status).toBe(200);
   });
   it('wstrzyknięcie nagłówków przez imię i e-mail nie trafia do nagłówków', () => {
     const r1 = uruchom({ ...dobre(), imie: 'Anna\r\nBcc: ofiara@x.pl' });
@@ -87,7 +138,7 @@ describe('wyslij-audyt.php', () => {
     expect(uruchom({ ...s, www: 'https://firma.pl' }).status).toBe(200);
   });
   it('akceptuje tylko POST, JSON i własny Origin', () => {
-    expect(uruchom(dobre(), { serwer: { ...SERWER, REQUEST_METHOD: 'GET' } }).status).toBe(405);
+    expect(uruchom(dobre(), { serwer: { ...SERWER, REQUEST_METHOD: 'PUT' } }).status).toBe(405);
     expect(uruchom(dobre(), { serwer: { ...SERWER, CONTENT_TYPE: 'text/plain' } }).status).toBe(415);
     expect(uruchom(dobre(), { serwer: { ...SERWER, HTTP_ORIGIN: 'https://zly.pl' } }).status).toBe(403);
     expect(uruchom(dobre(), { serwer: { REQUEST_METHOD: 'POST', CONTENT_TYPE: 'application/json' } }).status).toBe(403);
@@ -129,7 +180,7 @@ describe('wyslij-audyt.php', () => {
     }
   });
   it('odpowiedzi błędów mają kod do tłumaczenia po stronie przeglądarki', () => {
-    expect(uruchom(dobre(), { serwer: { ...SERWER, REQUEST_METHOD: 'GET' } }).odp.kod).toBe('metoda');
+    expect(uruchom(dobre(), { serwer: { ...SERWER, REQUEST_METHOD: 'PUT' } }).odp.kod).toBe('metoda');
     expect(uruchom(dobre(), { serwer: { ...SERWER, HTTP_ORIGIN: 'https://zly.pl' } }).odp.kod).toBe('zrodlo');
     expect(uruchom(dobre(), { wysylka_zawodzi: true }).odp.kod).toBe('wysylka');
     expect(uruchom({ ...dobre(), zgoda: false }).odp.kod).toBe('pola');
