@@ -1,3 +1,10 @@
+## 2026-12-03 22:35, Claude Code
+
+**✅ Zrobione (za zgodą Roberta: „wgraj i wypchnij”):** gałąź `audyt-en` scalona do `main` i usunięta lokalnie; `npm test` 296 zaliczonych; wdrożenie: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T21-32-17-259Z`, 236 plików, odbiór w całości zgodny. Push `main`.
+**✅ Zmierzone na produkcji:** GET `wyslij-audyt.php` 200 z żetonem (katalog tymczasowy na home.pl jest zapisywalny); POST bez żetonu odrzucony; `/audyt/`, `/en/free-audit/`, polityki PL i EN 200; `test:produkcja` 5 zaliczonych; zgłoszenia testowe PL i EN o 22:34 odpowiedziały `200 {"ok":true}`.
+**🚧 Niepotwierdzone:** czy maile „TEST PL” i „TEST EN” dotarły na `office@`. Zdarzenie kluczowe GA4 (plan `5a634d0b`) czeka na zgodę.
+Uwaga: godziny we wpisach z 03.12 i 04.12 powyżej były wpisywane na oko i nie zgadzają się z zegarem; kolejność wpisów i commity są poprawne.
+
 ## 2026-12-04 00:55, Claude Code
 
 **✅ Zrobione:** commit `39ec29c` powstał przy jednym niezaliczonym teście e2e (221 z 222). Przyczyna w teście: `toHaveText` przechodzi na ukrytym nagłówku, więc asercja wyprzedzała wysyłkę. Test czeka teraz na widoczność; powtórzony 8 razy bez błędu.
