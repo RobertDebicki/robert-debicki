@@ -14,14 +14,14 @@ const p = f.pola;
 const polityka = etykiety('pl').politykaAdres;
 ---
 <form class="form" id="formularz-audytu" novalidate data-awaria={awaria} action="/wyslij-audyt.php" method="post">
-  <header><span class="mono" id="formularz-krok">{f.krokZ(1)}</span><span class="mono">{f.tytulPaska}</span></header>
+  <header><span class="mono" id="formularz-krok" aria-live="polite">{f.krokZ(1)}</span><span class="mono">{f.tytulPaska}</span></header>
   <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   <p class="bez-js">{f.bezJs}</p>
 
   <div class="krok akt" data-krok="1">
-    <h3>{f.kroki[0].tytul}</h3>
+    <h3 id="krok-h-1" tabindex="-1">{f.kroki[0].tytul}</h3>
     <p class="pod">{f.kroki[0].pod}</p>
-    <div class="wybor" role="radiogroup">
+    <div class="wybor" role="radiogroup" aria-labelledby="krok-h-1">
       {f.typy.map((t, i) => (
         <label><input type="radio" name="typ" value={t.wartosc} checked={i === 0} /><b>{t.nazwa}</b><span class="opis">{t.opis}</span></label>
       ))}
@@ -29,7 +29,7 @@ const polityka = etykiety('pl').politykaAdres;
   </div>
 
   <div class="krok" data-krok="2">
-    <h3>{f.kroki[1].tytul}</h3>
+    <h3 id="krok-h-2" tabindex="-1">{f.kroki[1].tytul}</h3>
     <p class="pod">{f.kroki[1].pod}</p>
     <div class="pole" data-dla="procesy oba">
       <label for="problem">{p.problem.etykieta}</label>
@@ -53,7 +53,7 @@ const polityka = etykiety('pl').politykaAdres;
   </div>
 
   <div class="krok" data-krok="3">
-    <h3>{f.kroki[2].tytul}</h3>
+    <h3 id="krok-h-3" tabindex="-1">{f.kroki[2].tytul}</h3>
     <p class="pod">{f.kroki[2].pod}</p>
     <div class="pole"><label for="branza">{p.branza.etykieta}</label><input type="text" id="branza" name="branza" maxlength="120" placeholder={p.branza.placeholder} aria-describedby="blad-branza" /><p class="blad" id="blad-branza" role="alert"></p></div>
     <div class="pole"><label for="wielkosc">{p.wielkosc.etykieta}</label>
@@ -62,7 +62,7 @@ const polityka = etykiety('pl').politykaAdres;
   </div>
 
   <div class="krok" data-krok="4">
-    <h3>{f.kroki[3].tytul}</h3>
+    <h3 id="krok-h-4" tabindex="-1">{f.kroki[3].tytul}</h3>
     <p class="pod">{f.kroki[3].pod}</p>
     <div class="pole"><label for="imie">{p.imie.etykieta}</label><input type="text" id="imie" name="imie" maxlength="80" autocomplete="given-name" aria-describedby="blad-imie" /><p class="blad" id="blad-imie" role="alert"></p></div>
     <div class="pole"><label for="pole-email">{p.email.etykieta}</label><input type="email" id="pole-email" name="email" maxlength="120" autocomplete="email" aria-describedby="blad-email" /><p class="blad" id="blad-email" role="alert"></p></div>
@@ -71,7 +71,7 @@ const polityka = etykiety('pl').politykaAdres;
     <p class="blad" id="blad-zgoda" role="alert"></p>
   </div>
 
-  <div class="pulapka" aria-hidden="true"><label>{f.pulapka}<input type="text" name="firma_www" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="pulapka" aria-hidden="true"><label>{f.pulapka}<input type="text" name="pole_kontrolne" tabindex="-1" autocomplete="off" /></label></div>
   <p class="awaria" id="formularz-awaria" role="alert"></p>
   <div class="nawig" id="formularz-nawig">
     <button type="button" class="btn cichy" id="formularz-wstecz" style="visibility:hidden">{f.wstecz}</button>

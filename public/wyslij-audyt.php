@@ -12,9 +12,10 @@ const AUDYT_OD = 'formularz@robert-debicki.pl';     // nadawca na własnej domen
 const AUDYT_ORIGIN = 'https://robert-debicki.pl';
 const AUDYT_MAX_BAJTOW = 20000;
 const AUDYT_MIN_SEKUND = 3;                         // człowiek nie wypełni czterech kroków szybciej
-const AUDYT_MAX_SEKUND = 7 * 86400;
 const AUDYT_LIMIT = 5;                              // zgłoszeń z jednego IP na godzinę
+const AUDYT_LIMIT_GLOBALNY = 60;                    // wszystkich zgłoszeń na godzinę (ochrona skrzynki i limitu wysyłki hostingu)
 const AUDYT_OKNO = 3600;
+const AUDYT_ZNAKI_ADRESU = '[^\\s@<>,;"()]';        // bez białych znaków i znaków, które w nagłówku maila mogłyby dopisać drugi adres
 
 const AUDYT_RODZAJE = ['procesy' => 'Audyt procesów', 'strona' => 'Audyt strony', 'oba' => 'Audyt procesów i strony'];
 const AUDYT_WIELKOSCI = ['1-3', '4-10', '11-50', '51 i więcej'];
@@ -41,13 +42,15 @@ function audyt_bledy(array $d): array
     if ($strona) {
         $www = audyt_tekst($d, 'www');
         $sch = strtolower((string) parse_url($www, PHP_URL_SCHEME));
-        if (($sch !== 'http' && $sch !== 'https') || filter_var($www, FILTER_VALIDATE_URL) === false) $b[] = 'www';
+        $host = (string) parse_url($www, PHP_URL_HOST);
+        if (($sch !== 'http' && $sch !== 'https') || $host === '' || preg_match('/[\x00-\x20\x7F]/', $www) === 1) $b[] = 'www';
     }
     if (audyt_tekst($d, 'branza') === '') $b[] = 'branza';
     if (!in_array(audyt_tekst($d, 'wielkosc'), AUDYT_WIELKOSCI, true)) $b[] = 'wielkosc';
     if (audyt_tekst($d, 'imie') === '') $b[] = 'imie';
     $email = audyt_tekst($d, 'email');
-    if (preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/D', $email) !== 1 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) $b[] = 'email';
+    $z = AUDYT_ZNAKI_ADRESU;
+    if (preg_match("/^{$z}+@{$z}+\\.{$z}{2,}$/Du", $email) !== 1) $b[] = 'email';
     $tel = audyt_tekst($d, 'telefon');
     if ($tel !== '' && preg_match('/^\+?[0-9][0-9 -]{6,28}$/D', $tel) !== 1) $b[] = 'telefon';
     if (($d['zgoda'] ?? false) !== true) $b[] = 'zgoda';
@@ -60,15 +63,38 @@ function audyt_jedna_linia(string $s): string
     return trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s));
 }
 
-function audyt_limit_przekroczony(string $katalog, string $ip, int $teraz): bool
+/** Losowa sól zapisana raz w katalogu liczników: skrót adresu IP z solą nie da się odwrócić zgadywaniem 4 mld adresów. */
+function audyt_sol(string $katalog): string
 {
-    if (!is_dir($katalog) && !@mkdir($katalog, 0700, true) && !is_dir($katalog)) return false;
-    $plik = $katalog . '/' . hash('sha256', $ip) . '.txt';
+    $plik = $katalog . '/sol.key';
+    $s = @file_get_contents($plik);
+    if (is_string($s) && strlen($s) >= 32) return $s;
+    $s = bin2hex(random_bytes(32));
+    @file_put_contents($plik, $s, LOCK_EX);
+    @chmod($plik, 0600);
+    return $s;
+}
+
+/** Usuwa liczniki, w których wszystkie wpisy są starsze niż okno (a więc zbędne i niepotrzebnie przechowujące skrót IP). */
+function audyt_posprzataj(string $katalog, int $teraz): void
+{
+    $n = 0;
+    foreach (glob($katalog . '/*.txt') ?: [] as $plik) {
+        if (++$n > 300) break;
+        $czasy = array_map('intval', explode("\n", (string) @file_get_contents($plik)));
+        if (!$czasy || max($czasy) <= $teraz - AUDYT_OKNO) @unlink($plik);
+    }
+}
+
+/** Licznik zgłoszeń w oknie godziny. Zwraca true, gdy limit jest przekroczony. Gdy katalogu nie da się utworzyć, nie blokuje (dostępność ważniejsza). */
+function audyt_licznik(string $katalog, string $klucz, int $limit, int $teraz): bool
+{
+    $plik = $katalog . '/' . $klucz . '.txt';
     $f = @fopen($plik, 'c+');
     if ($f === false) return false;
     flock($f, LOCK_EX);
     $stare = array_filter(array_map('intval', explode("\n", (string) stream_get_contents($f))), fn (int $t) => $t > $teraz - AUDYT_OKNO);
-    $przekroczony = count($stare) >= AUDYT_LIMIT;
+    $przekroczony = count($stare) >= $limit;
     if (!$przekroczony) $stare[] = $teraz;
     ftruncate($f, 0);
     rewind($f);
@@ -76,6 +102,14 @@ function audyt_limit_przekroczony(string $katalog, string $ip, int $teraz): bool
     flock($f, LOCK_UN);
     fclose($f);
     return $przekroczony;
+}
+
+function audyt_limit_przekroczony(string $katalog, string $ip, int $teraz): bool
+{
+    if (!is_dir($katalog) && !@mkdir($katalog, 0700, true) && !is_dir($katalog)) return false;
+    audyt_posprzataj($katalog, $teraz);
+    $klucz = hash_hmac('sha256', $ip, audyt_sol($katalog));
+    return audyt_licznik($katalog, $klucz, AUDYT_LIMIT, $teraz) || audyt_licznik($katalog, 'globalny', AUDYT_LIMIT_GLOBALNY, $teraz);
 }
 
 /**
@@ -100,9 +134,11 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
     if (!is_array($d)) return $blad(400, 'Nieprawidłowe dane.');
 
     // Boty: pole-pułapka i zbyt szybkie wysłanie. Odpowiadamy sukcesem, żeby nie podpowiadać obejścia.
-    $wiek = $teraz - (int) floor(((float) ($d['otwarto'] ?? 0)) / 1000);
-    if ($wiek < -5 || $wiek > AUDYT_MAX_SEKUND) return $blad(400, 'Odśwież stronę i spróbuj ponownie.');
-    if (audyt_tekst($d, 'firma_www') !== '' || $wiek < AUDYT_MIN_SEKUND) return [200, ['ok' => true]];
+    // `trwalo` to milisekundy od otwarcia strony, liczone w przeglądarce (różnica dwóch odczytów jej zegara, więc bez wpływu przesunięcia zegara).
+    $trwalo = $d['trwalo'] ?? null;
+    if (!is_int($trwalo) && !is_float($trwalo)) return $blad(400, 'Odśwież stronę i spróbuj ponownie.');
+    if (audyt_tekst($d, 'pole_kontrolne') !== '') return [200, ['ok' => true]];
+    if ($trwalo < AUDYT_MIN_SEKUND * 1000) return $blad(429, 'Za szybko. Odczekaj chwilę i wyślij ponownie.');
 
     $bledy = audyt_bledy($d);
     if ($bledy) return [400, ['ok' => false, 'blad' => 'Sprawdź pola formularza.', 'pola' => $bledy]];
@@ -142,6 +178,7 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
 
 function audyt_uruchom(): void
 {
+    ini_set('display_errors', '0'); // ostrzeżenie PHP przed JSON-em zepsułoby odpowiedź i ujawniło ścieżki
     header('Content-Type: application/json; charset=UTF-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');

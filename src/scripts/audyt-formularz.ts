@@ -54,7 +54,10 @@ if (f) {
 
   async function wyslij() {
     const z = zgloszenieZFormularza(new FormData(f!));
-    const dane = { ...z, firma_www: String(new FormData(f!).get('firma_www') ?? ''), otwarto };
+    // Pola ukryte dla wybranego rodzaju audytu nie jadą na serwer (zostałyby po zmianie wyboru w kroku 1).
+    if (z.typ === 'procesy') z.www = '';
+    if (z.typ === 'strona') z.problem = '';
+    const dane = { ...z, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), trwalo: Date.now() - otwarto };
     dalej.disabled = true;
     dalej.textContent = dalej.dataset.wysylanie!;
     awaria.textContent = '';
@@ -67,11 +70,18 @@ if (f) {
         const ok = document.getElementById('formularz-ok')!;
         ok.classList.add('akt');
         ok.focus();
+        // Zdarzenie dla analityki; zgoda.ts przekaże je do dataLayer tylko po zgodzie na analitykę.
+        document.dispatchEvent(new CustomEvent('zdarzenie-analityki', { detail: 'wyslano_formularz_audytu' }));
         return;
       }
       if (json.pola?.length) {
         const krok = KROKI.findIndex((k) => k.some((p) => json.pola!.includes(p)));
         if (krok >= 0) { i = krok; pokaz(); sprawdzKrok(krok); }
+        // Błąd z serwera, którego przeglądarka nie wykryła: komunikat przy samym polu, żeby było wiadomo, co poprawić.
+        for (const pole of json.pola) {
+          const opis = document.getElementById(`blad-${pole}`);
+          if (opis && !opis.textContent) opis.textContent = 'Sprawdź to pole.';
+        }
         awaria.textContent = json.blad ?? '';
         return;
       }
@@ -90,6 +100,7 @@ if (f) {
     i++;
     pokaz();
     f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    kroki[i].querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
   });
   wstecz.addEventListener('click', () => { if (i) { i--; pokaz(); } });
   f.querySelectorAll<HTMLInputElement>('input[name=typ]').forEach((r) => r.addEventListener('change', pokaz));

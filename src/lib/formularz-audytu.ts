@@ -24,7 +24,8 @@ export type Bledy = Partial<Record<keyof Zgloszenie, string>>;
 
 export const LIMITY = { problem: 2000, cel: 1000, www: 200, branza: 120, narzedzia: 300, imie: 80, email: 120, telefon: 30 } as const;
 const MIN_PROBLEM = 10;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Bez znaków, które w nagłówku maila mogłyby dopisać drugi adres (tak samo w public/wyslij-audyt.php).
+const EMAIL = /^[^\s@<>,;"()]+@[^\s@<>,;"()]+\.[^\s@<>,;"()]{2,}$/u;
 const TELEFON = /^\+?[0-9][0-9 -]{6,28}$/;
 
 function adresHttp(w: string): boolean {

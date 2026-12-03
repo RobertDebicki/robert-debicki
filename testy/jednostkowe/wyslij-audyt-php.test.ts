@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -17,8 +18,8 @@ const dobre = () => ({
   email: 'anna@firma.pl',
   telefon: '',
   zgoda: true,
-  firma_www: '',
-  otwarto: (TERAZ - 60) * 1000,
+  pole_kontrolne: '',
+  trwalo: 60_000,
 });
 const SERWER = { REQUEST_METHOD: 'POST', CONTENT_TYPE: 'application/json', HTTP_ORIGIN: 'https://robert-debicki.pl' };
 
@@ -47,18 +48,21 @@ describe('wyslij-audyt.php', () => {
     expect(m.temat).toContain('=?UTF-8?B?');
   });
   it('pole-pułapka: odpowiada sukcesem, ale nic nie wysyła', () => {
-    const r = uruchom({ ...dobre(), firma_www: 'http://spam.pl' });
+    const r = uruchom({ ...dobre(), pole_kontrolne: 'http://spam.pl' });
     expect(r.status).toBe(200);
     expect(r.wyslane).toHaveLength(0);
   });
-  it('wysłanie szybciej niż po 3 sekundach: sukces bez wysyłki', () => {
-    const r = uruchom({ ...dobre(), otwarto: (TERAZ - 1) * 1000 });
-    expect(r.status).toBe(200);
+  it('wysłanie szybciej niż po 3 sekundach: 429 z komunikatem, bez maila (człowiek może spróbować jeszcze raz)', () => {
+    const r = uruchom({ ...dobre(), trwalo: 1000 });
+    expect(r.status).toBe(429);
+    expect(r.odp.blad).toMatch(/Odczekaj/);
     expect(r.wyslane).toHaveLength(0);
   });
-  it('znacznik czasu z przyszłości albo sprzed tygodnia: 400', () => {
-    expect(uruchom({ ...dobre(), otwarto: (TERAZ + 100) * 1000 }).status).toBe(400);
-    expect(uruchom({ ...dobre(), otwarto: (TERAZ - 8 * 86400) * 1000 }).status).toBe(400);
+  it('czas z przeglądarki jest różnicą jej zegara: nie zależy od zegara serwera, ale musi być liczbą', () => {
+    expect(uruchom({ ...dobre(), trwalo: 3000 }).status).toBe(200);
+    expect(uruchom({ ...dobre(), trwalo: 'abc' }).status).toBe(400);
+    const { trwalo: _t, ...bez } = dobre();
+    expect(uruchom(bez).status).toBe(400);
   });
   it('wstrzyknięcie nagłówków przez imię i e-mail nie trafia do nagłówków', () => {
     const r1 = uruchom({ ...dobre(), imie: 'Anna\r\nBcc: ofiara@x.pl' });
@@ -91,7 +95,23 @@ describe('wyslij-audyt.php', () => {
     for (let i = 0; i < 5; i++) expect(uruchom(dobre()).status).toBe(200);
     expect(uruchom(dobre()).status).toBe(429);
     expect(uruchom(dobre(), { ip: '198.51.100.9' }).status).toBe(200);
-    expect(uruchom(dobre(), { teraz: TERAZ + 3700, body: JSON.stringify({ ...dobre(), otwarto: (TERAZ + 3600) * 1000 }) }).status).toBe(200);
+    expect(uruchom(dobre(), { teraz: TERAZ + 3700 }).status).toBe(200);
+  });
+  it('limit globalny: 61. zgłoszenie w godzinę z różnych adresów IP dostaje 429', () => {
+    for (let i = 0; i < 60; i++) expect(uruchom(dobre(), { ip: `10.0.${Math.floor(i / 250)}.${i % 250}` }).status).toBe(200);
+    expect(uruchom(dobre(), { ip: '10.9.9.9' }).status).toBe(429);
+  });
+  it('licznik: skrót IP jest solony (nie ma pliku ze zwykłym SHA-256 adresu), a stare liczniki są sprzątane', () => {
+    writeFileSync(join(katalog, 'stary.txt'), String(TERAZ - 7200));
+    expect(uruchom(dobre()).status).toBe(200);
+    expect(existsSync(join(katalog, 'stary.txt'))).toBe(false);
+    expect(existsSync(join(katalog, `${createHash('sha256').update('203.0.113.5').digest('hex')}.txt`))).toBe(false);
+    expect(readdirSync(katalog).sort()).toEqual(expect.arrayContaining(['globalny.txt', 'sol.key']));
+  });
+  it('adresy z polskimi znakami są przyjmowane, ale adres z przecinkiem, cudzysłowem albo nawiasem kątowym nie', () => {
+    expect(uruchom({ ...dobre(), email: 'zażółć@domena.pl' }).status).toBe(200);
+    for (const zly of ['a,b@x.pl', '"a"@x.pl', 'a@x.pl>', 'a@x.pl;b@y.pl']) expect(uruchom({ ...dobre(), email: zly }).status).toBe(400);
+    expect(uruchom({ ...dobre(), typ: 'strona', problem: '', www: 'https://żółć.pl' }).status).toBe(200);
   });
   it('gdy mail() zawodzi, odpowiada 502 z komunikatem', () => {
     const r = uruchom(dobre(), { wysylka_zawodzi: true });

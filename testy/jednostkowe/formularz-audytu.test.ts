@@ -38,10 +38,14 @@ describe('blednePola', () => {
   });
   it('wymaga imienia, poprawnego e-maila i zgody', () => {
     expect(blednePola({ ...dobre(), imie: ' ' })).toHaveProperty('imie');
-    for (const zly of ['', 'anna', 'anna@', 'a b@firma.pl', 'anna@firma', 'a@b.pl\nBcc: x@y.pl']) {
+    for (const zly of ['', 'anna', 'anna@', 'a b@firma.pl', 'anna@firma', 'a@b.pl\nBcc: x@y.pl', 'a,b@x.pl', '"a"@x.pl', 'a@x.pl>']) {
       expect(blednePola({ ...dobre(), email: zly })).toHaveProperty('email');
     }
     expect(blednePola({ ...dobre(), zgoda: false })).toHaveProperty('zgoda');
+  });
+  it('przyjmuje adresy z polskimi znakami (zgodnie z serwerem)', () => {
+    expect(blednePola({ ...dobre(), email: 'zażółć@domena.pl' })).toEqual({});
+    expect(blednePola({ ...dobre(), typ: 'strona', problem: '', www: 'https://żółć.pl' })).toEqual({});
   });
   it('telefon jest opcjonalny, ale gdy jest, musi być numerem', () => {
     expect(blednePola({ ...dobre(), telefon: '+48 600 100 200' })).toEqual({});

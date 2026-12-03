@@ -100,6 +100,11 @@ function zdarzenieKlikniecia(e: Event): void {
   if (nazwa) okno.dataLayer.push({ event: nazwa });
 }
 document.addEventListener('click', zdarzenieKlikniecia);
+// Zdarzenia wysyłane przez skrypty strony (np. wysłanie formularza audytu: `detail` to nazwa zdarzenia) mają tę samą regułę zgody co kliknięcia.
+document.addEventListener('zdarzenie-analityki', (e) => {
+  const nazwa = (e as CustomEvent<string>).detail;
+  if (zaladowany && typeof nazwa === 'string') okno.dataLayer.push({ event: nazwa });
+});
 // Środkowy przycisk myszy (otwarcie w nowej karcie) generuje auxclick, nie click.
 document.addEventListener('auxclick', (e) => {
   if (e.button === 1) zdarzenieKlikniecia(e);
