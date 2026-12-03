@@ -1,3 +1,8 @@
+## 2026-12-03, Claude Code (GA4 zdarzenie kluczowe)
+
+**✅ Zrobione (za zgodą Roberta):** `wyslano_formularz_audytu` oznaczone jako zdarzenie kluczowe w GA4 (właściwość 563831727, raz na sesję), zasób `properties/563831727/keyEvents/16474398836` (odpowiedź AdLoop `APPLIED`). Na czas zapisu `require_dry_run` w konfiguracji AdLoop było `false`, po zapisie przywrócone na `true`. Dotyczy tylko przyszłych danych.
+**🎯 Następny krok:** po prawdziwym zgłoszeniu sprawdzić zdarzenie w raportach GA4; Bing i Google: zgłosić `/audyt/` i `/en/free-audit/`.
+
 ## 2026-12-03, Claude Code (GA4)
 
 **🚧 Niezrobione:** Robert zatwierdził oznaczenie `wyslano_formularz_audytu` jako zdarzenia kluczowego, ale AdLoop nie zapisał zmiany (`safety.require_dry_run: true` w konfiguracji AdLoop; tylko przebieg próbny). Do zrobienia ręcznie w GA4 (Administracja, Zdarzenia kluczowe) albo po zmianie tego ustawienia przez Roberta.
