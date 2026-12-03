@@ -1,3 +1,8 @@
+## 2026-12-03, Claude Code (GA4)
+
+**🚧 Niezrobione:** Robert zatwierdził oznaczenie `wyslano_formularz_audytu` jako zdarzenia kluczowego, ale AdLoop nie zapisał zmiany (`safety.require_dry_run: true` w konfiguracji AdLoop; tylko przebieg próbny). Do zrobienia ręcznie w GA4 (Administracja, Zdarzenia kluczowe) albo po zmianie tego ustawienia przez Roberta.
+**Zgłoszone przez Roberta:** nowe strony widać w Bingu tylko w raporcie IndexNow (jeszcze nie w indeksie).
+
 ## 2026-12-03 22:36, Claude Code
 
 **✅ Potwierdzone przez Roberta:** wszystkie maile testowe z formularza dotarły na `office@robert-debicki.pl`.
