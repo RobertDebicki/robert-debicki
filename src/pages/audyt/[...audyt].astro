@@ -2,7 +2,7 @@
 import Strona from '../../layouts/Strona.astro';
 import StronaAudytu from '../../components/StronaAudytu.astro';
 import Kontakt from '../../components/Kontakt.astro';
-import { audyt } from '../../lib/audyt';
+import { adresAudytu, audyt } from '../../lib/audyt';
 import { maStroneGlownaEn } from '../../lib/pozycje';
 
 // Trasa rest: bez bloku `audyt` w ustawieniach podstrona nie powstaje (getStaticPaths zwraca pustą tablicę).
@@ -10,10 +10,11 @@ export async function getStaticPaths() {
   return (await audyt('pl')) ? [{ params: { audyt: undefined } }] : [];
 }
 const d = (await audyt('pl'))!;
-// Wersji angielskiej jeszcze nie ma, więc bez hreflang; przełącznik prowadzi do /en/.
-const przelacznik = (await maStroneGlownaEn()) ? '/en/' : undefined;
+// hreflang tylko przy angielskiej podstronie; bez niej przełącznik prowadzi do /en/.
+const maEn = (await audyt('en')) !== undefined;
+const przelacznik = maEn ? adresAudytu('en') : (await maStroneGlownaEn()) ? '/en/' : undefined;
 ---
-<Strona jezyk="pl" tytul={d.tytulSeo} opis={d.opis} przelacznik={przelacznik}>
-  <StronaAudytu d={d} />
+<Strona jezyk="pl" tytul={d.tytulSeo} opis={d.opis} odpowiednik={maEn ? adresAudytu('en') : undefined} przelacznik={przelacznik}>
+  <StronaAudytu jezyk="pl" d={d} />
   <Kontakt jezyk="pl" slot="poza-arkuszem" />
 </Strona>

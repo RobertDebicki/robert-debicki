@@ -3,6 +3,7 @@ import { llmsTxt } from '../lib/llms';
 import { maStroneGlownaEn, ustawienia } from '../lib/pozycje';
 import { prefiksUslug, uslugiWJezyku } from '../lib/uslugi';
 import { adresRekrutera, rekruter } from '../lib/rekruter';
+import { adresAudytu, audyt } from '../lib/audyt';
 
 export const GET: APIRoute = async ({ site }) => {
   const { otwarcie: o, karta, narzedzia, kontakt: k } = await ustawienia('pl');
@@ -21,6 +22,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...(await stronyUslug('en', 'Services (English)', 'Service')),
     ...((await rekruter('pl')) ? [{ nazwa: 'Dla rekruterów', adres: adres(adresRekrutera('pl')) }] : []),
     ...((await rekruter('en')) ? [{ nazwa: 'For recruiters (English)', adres: adres(adresRekrutera('en')) }] : []),
+    ...((await audyt('pl')) ? [{ nazwa: 'Bezpłatny audyt', adres: adres(adresAudytu('pl')) }] : []),
+    ...((await audyt('en')) ? [{ nazwa: 'Free audit (English)', adres: adres(adresAudytu('en')) }] : []),
     { nazwa: 'Polityka prywatności', adres: adres('/polityka-prywatnosci/') },
   ];
   const miejsce = karta.wiersze.find((w) => w.etykieta === 'Miejsce')?.wartosc ?? '';

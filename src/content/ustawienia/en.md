@@ -94,6 +94,95 @@ rekruter:
     - "reaktywacja-klientow"
   projekty:
     - "obieg-rozliczen"
+audyt:
+  tytulSeo: "Free audit of your processes and website"
+  opis: "Tell me what eats your team's time or scares customers away. You get one page with a list of fixes and the ways to solve each problem."
+  tytul: "Free audit: where your company loses time and customers"
+  rola: "Processes and automation"
+  rolaWyroznienie: "/ website"
+  wstep: "You describe the problem, and I come back with one page: what to fix first and how to solve it. There are usually three paths: change the process, automate it, or hand part of the tasks to an AI agent."
+  akapit: "After the audit, you decide. You can put the recommendations in place yourself, hire me to do it, or stop there."
+  karta:
+    okres: "PLN 0"
+    wiersze:
+    - etykieta: "Call"
+      wartosc: "30 to 45 minutes, phone or Google Meet"
+    - etykieta: "You get"
+      wartosc: "One page with a list of actions"
+    - etykieta: "Commitment"
+      wartosc: "None"
+    - etykieta: "Location"
+      wartosc: "Wrocław or remote"
+  przyciski:
+    zamow: "Order a free audit"
+    wynik: "See what the result looks like"
+  rodzaje:
+    tytul: "Two kinds of audit. You can order one or both"
+    pozycje:
+    - nazwa: "Process audit"
+      tytul: "Where your team loses time on repetitive work"
+      opis: "You tell me what you do by hand: documents, emails, spreadsheets, orders. For each problem I show whether it is better to change the process, automate it, or hand part of the tasks to an AI agent."
+      wynik: "Result: a list of problems and paths"
+    - nazwa: "Website audit"
+      tytul: "What on your website drives away customers and search engines"
+      opis: "I check what is visible from the outside: Google visibility, speed on a phone, content, the contact form, basic security. No logging in to your website and no interference."
+      wynik: "Result: a list of fixes, most urgent first"
+  wynik:
+    tytul: "You get a concrete plan, not a 40-page report"
+    wstep: "Below is an illustrative example, made up for this page. The real result is about your company."
+    procesy:
+      naglowek: "Process audit"
+      problem: "Every week we retype orders from emails into a spreadsheet by hand."
+      opcje:
+      - nazwa: "Process change"
+        opis: "The customer fills in a short form instead of writing an email. The data arrives already organized."
+        naklad: "Effort: small"
+        polecenie: "Start here"
+      - nazwa: "Automation"
+        opis: "The data from the form goes into the spreadsheet and to the person handling the order on its own."
+        naklad: "Effort: medium"
+        polecenie: "Then this"
+      - nazwa: "AI agent"
+        opis: "Reads the emails that still come in and prepares the order for approval. The decision stays with a person."
+        naklad: "Effort: larger"
+    strona:
+      naglowek: "Website audit"
+      podpis: "What I found, most urgent first"
+      ustalenia:
+      - priorytet: "pilne"
+        tekst: "The site asks search engines not to show it."
+      - priorytet: "wazne"
+        tekst: "On a phone, the home page loads slower than a customer will wait."
+      - priorytet: "wazne"
+        tekst: "Service descriptions do not answer the questions customers ask before buying."
+      - priorytet: "pozniej"
+        tekst: "Photos without descriptions and no company details for search engines."
+      notka: "For each item: what to change, who will do it, and how long it will take."
+  kroki:
+    tytul: "From the form to a plan in four steps"
+    pozycje:
+    - tytul: "You fill in the form"
+      tekst: "You describe the company and the problem in your own words. It takes a few minutes."
+    - tytul: "A short call"
+      tekst: "I ask about the details, usually 30 to 45 minutes."
+    - tytul: "You get one page"
+      tekst: "Problems, ways to solve them, and the order of actions."
+    - tytul: "You decide"
+      tekst: "You do it yourself, hire me, or we end it with no commitment."
+  formularz:
+    tytul: "Tell me what gets in your way. We'll sort out the rest on the call"
+    wstep: "Four short steps. It does not have to be perfect, a few sentences are enough."
+    podpowiedzi:
+    - "We retype data by hand"
+    - "We answer the same questions again and again"
+    - "We read documents by hand"
+    - "Few inquiries from customers"
+    - "Data in several places at once"
+    sukces:
+      tytul: "Thank you, your request arrived."
+      tekst: "I'll reply to the email address you gave and we'll set up a call."
+    awaria: "The request could not be sent. Email me at the address below or call."
+    notka: "Your request goes straight to my inbox. I do not pass the data on."
 kontakt:
   tytul: "Tell me what you still do by hand. I'll check what automation can take over, and what AI can."
   wstep: "I implement AI and automate processes for companies: AI agents, voicebots, apps, and websites. I'm also open to a full-time Automation Developer or AI Engineer role. Wrocław, Poland, or remote. Call or message me."
@@ -101,6 +190,6 @@ kontakt:
   telefon: "+48 665 780 129"
   linkedinUrl: "https://www.linkedin.com/in/robert-d%C4%99bicki/"
   linkedinTekst: "LinkedIn: robert-dębicki"
-tlumaczenie: sprawdzone
-zrodlo: 83b97b8cc6f6ea2f8d5334d78d7fcee2bee32ed6db37fc54de07d82eae3c206c
+tlumaczenie: ai
+zrodlo: 5228ab8d27d83e6de5294fe7486ea3e15b7ade02d08a03020b655f4277315b72
 ---

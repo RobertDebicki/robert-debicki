@@ -175,7 +175,7 @@ const rekruter = z.object({
 
 
 /**
- * Podstrona „Bezpłatny audyt” (`/audyt/`, na razie tylko PL). Teksty z ustawień; etykiety pól formularza (Imię, Dalej)
+ * Podstrona „Bezpłatny audyt” (`/audyt/`, w EN `/en/free-audit/`). Teksty z ustawień; etykiety pól formularza (Imię, Dalej)
  * są w `src/lib/audyt-etykiety.ts`, jak etykiety interfejsu w `jezyki.ts`. Bez tego bloku podstrona i linki do niej nie powstają.
  */
 const audyt = z.object({

@@ -1,0 +1,18 @@
+---
+import Strona from '../../../layouts/Strona.astro';
+import StronaAudytu from '../../../components/StronaAudytu.astro';
+import Kontakt from '../../../components/Kontakt.astro';
+import { adresAudytu, audyt } from '../../../lib/audyt';
+
+// Trasa rest: bez bloku `audyt` w en.md ustawień podstrona nie powstaje (getStaticPaths zwraca pustą tablicę).
+export async function getStaticPaths() {
+  return (await audyt('en')) ? [{ params: { audyt: undefined } }] : [];
+}
+const d = (await audyt('en'))!;
+// Polska strona jest warunkiem istnienia angielskiej: hreflang i przełącznik zawsze na odpowiednik.
+const pl = (await audyt('pl')) !== undefined ? adresAudytu('pl') : undefined;
+---
+<Strona jezyk="en" tytul={d.tytulSeo} opis={d.opis} odpowiednik={pl} przelacznik={pl}>
+  <StronaAudytu jezyk="en" d={d} />
+  <Kontakt jezyk="en" slot="poza-arkuszem" />
+</Strona>

@@ -1,3 +1,26 @@
+## 2026-12-04 00:55, Claude Code
+
+**✅ Zrobione:** commit `39ec29c` powstał przy jednym niezaliczonym teście e2e (221 z 222). Przyczyna w teście: `toHaveText` przechodzi na ukrytym nagłówku, więc asercja wyprzedzała wysyłkę. Test czeka teraz na widoczność; powtórzony 8 razy bez błędu.
+**✅ Stan gałęzi `audyt-en` (niewgrana, niewypchnięta):** `npm test` 296 zaliczonych (1 pominięty), e2e 222 zaliczone (1 pominięty, kopia z portami 4699/4700), pełna ścieżka z lokalnym PHP w PL i EN, sekrety 0, wzorce 0.
+**🎯 Następny krok:** po zgodzie Roberta scalenie do `main`, wgranie, push; na produkcji GET `wyslij-audyt.php` (ma być 200 z żetonem) i zgłoszenia testowe PL i EN; Robert potwierdza dojście maila.
+
+## 2026-12-04 00:40, Claude Code
+
+**✅ Zrobione:** poprawki po przeglądzie ochrony antyspamowej: (1) gdy katalogu na klucz nie da się użyć lub nie jest nasz, skrypt odpowiada 503 (`serwer`) i loguje błąd, zamiast po cichu odrzucać wszystkich; (2) żeton jest zużywany przed naliczeniem limitu, więc powtórki nie blokują formularza; (3) filtr treści zawężony (tylko znaczniki linków i skryptów, więcej niż 5 linków, link w imieniu), bo odrzucał prawdziwe opisy; (4) sprzątanie żetonów po czasie pliku; (5) limity czasu zapytań w przeglądarce. Wpis 00:15 o „więcej niż 2 linkach i linku w branży” jest tym samym zastąpiony.
+**🚧 Do sprawdzenia na serwerze:** `GET https://robert-debicki.pl/wyslij-audyt.php` musi zwracać 200 z żetonem (503 oznacza problem z katalogiem tymczasowym na home.pl); potem zgłoszenia testowe PL i EN.
+
+## 2026-12-04 00:15, Claude Code
+
+**✅ Zrobione (za prośbą Roberta; gałąź `audyt-en`, niewgrane):** ochrona formularza przed spambotami bez usług zewnętrznych. Czas wypełniania liczy teraz serwer (podpisany, jednorazowy żeton z GET, ważny 2 h, minimum 3 s) zamiast przeglądarki; zadanie SHA-256 (15 zerowych bitów) rozwiązywane w tle; odrzucanie znaczników HTML i BBCode, więcej niż 2 linków w opisie i linku w imieniu lub branży. Zostają: pole-pułapka, kontrola Origin, limity 5 na IP i 60 łącznie na godzinę. Serwer zapisuje dodatkowo tylko numery zużytych żetonów (bez danych osobowych), do 2 h.
+**✅ Sprawdzone:** `npm test` 293 zaliczone (1 pominięty); e2e 222 zaliczone (1 pominięty) na kopii z portami 4699/4700; pełna ścieżka przeglądarka i prawdziwy PHP lokalnie w PL i EN (2,2 s i 1,8 s od „Wyślij” do podziękowania); POST bez żetonu odrzucony; sekrety 0, wzorce 0.
+**🚧 Ograniczenie i do sprawdzenia:** nie zatrzyma człowieka ani bota z prawdziwą przeglądarką. Po wgraniu trzeba wysłać zgłoszenie testowe: żeton wymaga zapisu w katalogu tymczasowym hostingu (klucz `sol.key`); gdyby zapis nie działał, każde zgłoszenie byłoby odrzucane. Jeśli spam będzie przychodził: Cloudflare Turnstile.
+
+## 2026-12-03 23:40, Claude Code
+
+**✅ Zrobione (gałąź `audyt-en`, niewgrane):** angielska wersja audytu `/en/free-audit/` (blok `audyt` w `en.md`, etykiety i komunikaty błędów w obu językach, kody błędów ze skryptu PHP, pole `jezyk` i znacznik `[EN]` w temacie maila, polityka prywatności EN, `hreflang`, przełącznik, menu, strony audytu w `llms.txt`). Reguła Roberta „każda strona w PL i EN” w `AGENTS.md`. Przegląd świeżego agenta: 0 błędów wysokich i średnich, 3 niskie poprawione.
+**✅ Sprawdzone przed poprawkami z przeglądu:** `npm test` 289 zaliczonych (1 pominięty), e2e 219 zaliczonych (1 pominięty) na kopii projektu z portami 4699/4700, bo 4399 zajmował podgląd innego projektu.
+**🚧 Do zrobienia:** `en.md` ustawień ma `tlumaczenie: ai` (Robert czyta angielskie teksty); wgranie i push po zgodzie; po wgraniu jedno zgłoszenie testowe z EN.
+
 ## 2026-12-03 23:10, Claude Code
 
 **✅ Zrobione (za zgodą Roberta: „prawdziwa skrzynka, wgraj i wypchnij”):** Robert potwierdził, że `office@robert-debicki.pl` to prawdziwa skrzynka na home.pl (webmail `poczta.home.pl`, zajętość 0 B z 512 MB, czyli dotąd bez żadnej wiadomości). Wgranie poprawki nadawcy (`AUDYT_OD` = `office@`): kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-34-19-890Z`, 235 plików, odbiór w całości zgodny (kod 0). `git push origin main` (`5d62a71..6d4b914`; pierwsza próba zerwana przez sieć, druga przeszła). Zgłoszenie testowe z produkcji po poprawce: `200 {"ok":true}`.

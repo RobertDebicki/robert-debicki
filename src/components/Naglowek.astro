@@ -7,6 +7,7 @@ import { maListeReferencji } from '../lib/referencje';
 import { maUslugi, prefiksUslug } from '../lib/uslugi';
 import { adresRekrutera, rekruter } from '../lib/rekruter';
 import { adresAudytu, audyt } from '../lib/audyt';
+import { etykietyAudytu } from '../lib/audyt-etykiety';
 
 interface Props {
   jezyk: Jezyk;
@@ -25,7 +26,7 @@ const adresAudyt = (await audyt(jezyk)) ? adresAudytu(jezyk) : undefined;
 // głównej, ale bez linku w menu: rekruter ma swoją podstronę.
 const menu: [string, string, string][] = [
   ...(saUslugi ? [[prefiksUslug(jezyk), e.uslugi, 'var(--c)'] as [string, string, string]] : []),
-  ...(adresAudyt ? [[adresAudyt, 'Audyt', 'var(--m)'] as [string, string, string]] : []),
+  ...(adresAudyt ? [[adresAudyt, etykietyAudytu(jezyk).menu, 'var(--m)'] as [string, string, string]] : []),
   [`${baza}#wdrozenia`, e.wdrozenia, 'var(--m)'],
   [`${baza}#teraz`, e.projekty, 'var(--y)'],
   ...(maRekrutera ? [[adresRekrutera(jezyk), e.dlaRekruterow, 'var(--ink)'] as [string, string, string]] : []),

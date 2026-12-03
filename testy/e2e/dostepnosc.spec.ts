@@ -8,6 +8,7 @@ const STRONY = [
   { nazwa: '/en/', url: 'http://localhost:4399/en/' },
   { nazwa: '/dla-rekruterow/', url: 'http://localhost:4399/dla-rekruterow/' },
   { nazwa: '/audyt/', url: 'http://localhost:4399/audyt/' },
+  { nazwa: '/en/free-audit/', url: 'http://localhost:4399/en/free-audit/' },
   { nazwa: '/en/for-recruiters/', url: 'http://localhost:4399/en/for-recruiters/' },
   { nazwa: '/en/ (fikstury)', url: 'http://localhost:4400/en/' },
 ];

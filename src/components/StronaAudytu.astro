@@ -2,22 +2,25 @@
 import '../styles/audyt.css';
 import { etykiety } from '../lib/jezyki';
 import { czesciPogrubienia, prefiksUslug } from '../lib/uslugi';
-import { AUDYT_ETYKIETY as E } from '../lib/audyt-etykiety';
+import { etykietyAudytu } from '../lib/audyt-etykiety';
+import type { Jezyk } from '../lib/jezyki';
 import FormularzAudytu from './FormularzAudytu.astro';
 
 interface Props {
+  jezyk: Jezyk;
   d: any;
 }
 // Strona według podglądu docs/makieta/audyt.html. Wezwanie do kontaktu na końcu to Kontakt.astro w stronie.
-const { d } = Astro.props;
-const e = etykiety('pl');
+const { jezyk, d } = Astro.props;
+const e = etykiety(jezyk);
+const E = etykietyAudytu(jezyk);
 const plyty = ['p p-c', 'p p-m', 'p p-y'];
 const LITERY = ['A', 'B', 'C', 'D'];
 ---
 <article aria-labelledby="audyt-h">
   <div class="hero podstrona">
     <div>
-      <p class="okruszki mono"><a href="/">{e.okruszkiStart}</a> / <a href={prefiksUslug('pl')}>{e.uslugi}</a> / {E.okruszek}</p>
+      <p class="okruszki mono"><a href={jezyk === 'pl' ? '/' : '/en/'}>{e.okruszkiStart}</a> / <a href={prefiksUslug(jezyk)}>{e.uslugi}</a> / {E.okruszek}</p>
       <h1 class="plates" id="audyt-h">
         {plyty.map((klasa) => <span class={klasa} aria-hidden="true" data-t={d.tytul} />)}
         <span class="p-k">{d.tytul}</span>
@@ -30,8 +33,8 @@ const LITERY = ['A', 'B', 'C', 'D'];
         <a class="btn" href="#wynik">{d.przyciski.wynik}</a>
       </div>
     </div>
-    <aside class="ticket" aria-label={E.zapytanieKarta}>
-      <header><span class="mono">{E.zapytanieKarta}</span><span class="mono">{d.karta.okres}</span></header>
+    <aside class="ticket" aria-label={E.karta}>
+      <header><span class="mono">{E.karta}</span><span class="mono">{d.karta.okres}</span></header>
       <dl>
         {d.karta.wiersze.map((w: { etykieta: string; wartosc: string }) => <div><dt>{w.etykieta}</dt><dd>{w.wartosc}</dd></div>)}
       </dl>
@@ -110,7 +113,7 @@ const LITERY = ['A', 'B', 'C', 'D'];
     <p class="label mono">{E.sekcje.formularz}</p>
     <h2 class="sec-title" id="formularz-h">{d.formularz.tytul}</h2>
     <p class="sec-intro">{d.formularz.wstep}</p>
-    <FormularzAudytu podpowiedzi={d.formularz.podpowiedzi} awaria={d.formularz.awaria} sukces={d.formularz.sukces} />
+    <FormularzAudytu jezyk={jezyk} podpowiedzi={d.formularz.podpowiedzi} awaria={d.formularz.awaria} sukces={d.formularz.sukces} />
     <p class="obok mono">{d.formularz.notka}</p>
   </section>
 </article>

@@ -99,6 +99,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Visit analytics (Google Analytics 4, deployed through a Google tag container, only with consent): information about how the site is used, including pages visited, device and browser type, approximate location and clicks on the email address, the phone number and the LinkedIn link (never the content of any message or call). Purpose: to know how many people read the site and what interests them.',
           'Email messages: when you write to the address on this site, I use the data in your message to reply and to continue the correspondence.',
+          'Free audit form (the "Audit" page): the data you enter, which means your first name, email address, optionally a phone number, a description of the company and the problem, and a website address to check. Purpose: replying to your request and setting up a call. A script on the hosting server emails the request to me. I do not store it in a database or in files on the server. To limit spam, the script counts requests from one IP address: it saves a hash of the address with a random salt and the time of the request (no content), and deletes the entry after an hour, at the latest at the next request.',
           'Technical connection data: the site runs on servers of home.pl S.A., and the server may record standard connection information (IP address, time, requested file). Purpose: security and correct operation of the site.',
         ],
       },
@@ -107,6 +108,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Analytics: your consent (Article 6(1)(a) GDPR and the provisions of the Polish Electronic Communications Law on cookies).',
           'Email messages and technical connection data: my legitimate interest (Article 6(1)(f) GDPR), which is communicating with you and keeping the site secure.',
+          'Audit form: your consent to be contacted (Article 6(1)(a) GDPR), which you check before sending, and my legitimate interest in limiting spam (Article 6(1)(f) GDPR). You can withdraw consent by writing to {{email}}.',
         ],
       },
       {
@@ -128,6 +130,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         naglowek: 'Who receives the data',
         akapity: [
           'Google Ireland Limited as the provider of Google Analytics (only with consent) and home.pl S.A. as the hosting provider. Google may also process data outside the European Economic Area, relying on mechanisms provided for in the GDPR, such as standard contractual clauses or an adequacy decision.',
+          'Form requests and email messages are received in the mailbox of the address given on this site. Apart from the hosting provider on which that mailbox and the site run, I do not pass them on to anyone.',
           'The LinkedIn link leads to an external site with its own privacy policy.',
         ],
       },
@@ -136,7 +139,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         lista: [
           'Analytics data: for the period set in the Google Analytics service.',
           'Your banner choice: until you clear your browser data.',
-          'Email messages: as long as needed to reply and for any further correspondence.',
+          'Email messages and form requests: as long as needed to reply and for any further correspondence.',
         ],
       },
       {
@@ -147,7 +150,7 @@ const POLITYKI: Record<Jezyk, Polityka> = {
         ],
       },
     ],
-    aktualizacja: 'Last updated: November 11, 2026',
+    aktualizacja: 'Last updated: December 3, 2026',
   },
 };
 
