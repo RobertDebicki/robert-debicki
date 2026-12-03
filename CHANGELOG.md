@@ -1,3 +1,14 @@
+## 2026-12-03 21:40, Claude Code
+
+**✅ Zrobione (za zgodą Roberta w wiadomości „wgraj na home.pl, przetestuj formularz, dodaj zdarzenie do GA4”):** gałąź `audyt-formularz` scalona lokalnie do `main` (commit 88fa5ff, bez `push`), potem `npm run wdroz -- --wgraj`: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-12-18-757Z`, wgrano 235 plików.
+- Zmierzone na produkcji: `https://robert-debicki.pl/audyt/` 200; `wyslij-audyt.php` GET 405 `{"ok":false,"blad":"Metoda niedozwolona."}` (PHP się wykonuje, kodu nie widać), POST bez `Origin` 403; `npm run test:produkcja` 5 zaliczonych.
+- Test formularza na produkcji (Playwright, 4 kroki, dane oznaczone „TEST”): odpowiedź skryptu `200 {"ok":true}`, strona pokazała podziękowanie. Dostarczenie maila do skrzynki `office@robert-debicki.pl` nie jest potwierdzone (brak dostępu do skrzynki): Robert sprawdza wiadomość „Audyt: Audyt procesów, TEST Claude” w odebranych i w spamie.
+- Zdarzenie `wyslano_formularz_audytu`: wysyłane do `dataLayer` po wysłaniu formularza, tylko przy zgodzie na analitykę (test e2e: 1 po „tak”, 0 po „nie”). Kontener GTM `GTM-T7N4RZD8`: wyzwalacz „Kliknięcia kontaktu” (id 4) ma regex `klik_email|klik_linkedin|kopiuj_email|klik_telefon` i nie obejmuje nowego zdarzenia.
+
+**🚧 Nie zrobione:** (1) dopisanie `|wyslano_formularz_audytu` do regexu wyzwalacza w GTM i publikacja kontenera (AdLoop ma do GTM tylko odczyt; do zrobienia ręcznie w panelu GTM); (2) oznaczenie zdarzenia jako kluczowego w GA4 (plan AdLoop `5a634d0b` czeka na zgodę Roberta); (3) odbiór `npm run wdroz` zgłasza „1 plik różni się”: `wyslij-audyt.php` (405 zamiast treści pliku), co jest oczekiwane dla skryptu PHP; skrypt odbioru trzeba nauczyć pomijać pliki `.php`; (4) `push` `main` na GitHub (Robert); (5) `ciasteczkaGoogle`/polityka: nowe zdarzenie nie dodaje nowych plików cookie.
+
+**🎯 Następny krok:** Robert potwierdza dojście testowego maila, zmienia regex w GTM i publikuje kontener (instrukcja w wiadomości), zatwierdza oznaczenie zdarzenia kluczowego w GA4; potem sprawdzenie w GA4 Realtime po prawdziwym zgłoszeniu.
+
 ## 2026-12-03 21:25, Claude Code
 
 **✅ Zrobione (za zgodą Roberta w wiadomości „wgraj na home.pl”):** `npm run wdroz` kończył się błędem curl 90 (klucz serwera inny niż przypięty). Zmierzone: serwer FTPS `serwer2643459.hosting-home.pl` oddaje teraz (z SNI) certyfikat `*.hosting-home.pl`, ważny od 16.01.2026 do 15.02.2027, z poprawną nazwą i łańcuchem (curl „verify ok”, Python `ssl.create_default_context` bez wyjątku); wcześniej oddawał `*.home.pl`. Podmieniony `PIN_KLUCZA_HOME` w `skrypty/wdroz.ts` na `sha256//6kN3YPHV…` (stary `3/UmmiQ…`); `--lista` przechodzi, `wdroz.test.ts` 39 zaliczonych. Zabezpieczenie nie zostało wyłączone.
