@@ -151,6 +151,24 @@ describe('sprawdzZgodnosc', () => {
     expect(r[0]).toMatch(/index\.html/);
   });
 
+  describe('pliki .php (serwer je wykonuje, więc nie porównujemy treści)', () => {
+    const php = [{ zdalny: 'wyslij-audyt.php', tresc: Buffer.from('<?php\n// kod skryptu\n') }];
+    const odp = (status: number, tresc: string) => async () => ({ status, tresc: Buffer.from(tresc) });
+
+    it('przechodzi, gdy serwer wykonuje skrypt i odpowiada (np. 405 dla GET)', async () => {
+      expect(await sprawdzZgodnosc(php, odp(405, '{"ok":false,"blad":"Metoda niedozwolona."}'))).toEqual([]);
+    });
+    it('zgłasza ujawniony kod źródłowy (serwer nie wykonuje PHP)', async () => {
+      const r = await sprawdzZgodnosc(php, odp(200, '<?php\n// kod skryptu\n'));
+      expect(r).toHaveLength(1);
+      expect(r[0]).toMatch(/wyslij-audyt\.php.*kod źródłowy/);
+    });
+    it('zgłasza brak pliku (404) i błąd serwera (5xx)', async () => {
+      expect(await sprawdzZgodnosc(php, odp(404, 'nie ma'))).toHaveLength(1);
+      expect(await sprawdzZgodnosc(php, odp(500, 'Internal Server Error'))).toHaveLength(1);
+    });
+  });
+
   it('zgłasza ucięty plik i status 404', async () => {
     const r = await sprawdzZgodnosc(pliki, async (z) => (z === 'og.png' ? { status: 404, tresc: Buffer.from('nie ma') } : ok(pliki[0].tresc.subarray(0, 5))));
     expect(r).toHaveLength(2);

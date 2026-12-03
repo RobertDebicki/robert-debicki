@@ -30,7 +30,7 @@ npm run wdroz -- --na-sucho   # hosting home.pl (FTPS): lista plików; też --li
 | `docs/makieta/index.html` | Źródło prawdy wyglądu |
 | `docs/makieta/audyt.html` | Zatwierdzony wygląd podstrony `/audyt/` (03.12.2026) |
 | `src/components/StronaAudytu.astro`, `FormularzAudytu.astro`, `src/scripts/audyt-formularz.ts`, `src/lib/formularz-audytu.ts` | Podstrona audytu i formularz krokowy. Teksty: blok `audyt` w `src/content/ustawienia/pl.md` (edytowalne w panelu); napisy interfejsu formularza: `src/lib/audyt-etykiety.ts` |
-| `public/wyslij-audyt.php` | Skrypt wysyłający zgłoszenie z formularza mailem na `office@robert-debicki.pl` (stała `AUDYT_DO`). Bez zapisu zgłoszeń. Testy: `testy/jednostkowe/wyslij-audyt-php.test.ts` (wymagają `php` w CLI), `testy/e2e/audyt.spec.ts`. Wgrywa się razem z `dist/`; lokalny test: `AUDYT_PLIK_TESTOWY=/tmp/poczta.txt AUDYT_ORIGIN_LOKALNY=http://localhost:8765 php -S localhost:8765 -t dist` |
+| `public/wyslij-audyt.php` | Skrypt wysyłający zgłoszenie z formularza mailem na `office@robert-debicki.pl` (stała `AUDYT_DO`). Bez zapisu zgłoszeń. Testy: `testy/jednostkowe/wyslij-audyt-php.test.ts` (wymagają `php` w CLI), `testy/e2e/audyt.spec.ts`. Wgrywa się razem z `dist/`; odbiór wdrożenia (`npm run wdroz`) nie porównuje jego treści, tylko sprawdza, że serwer go wykonuje (status inny niż 404 i 5xx) i nie oddaje kodu (`<?php`); lokalny test: `AUDYT_PLIK_TESTOWY=/tmp/poczta.txt AUDYT_ORIGIN_LOKALNY=http://localhost:8765 php -S localhost:8765 -t dist` |
 | `docs/superpowers/specs/`, `plans/` | Projekt i plan budowy |
 | `CHANGELOG.md` | Stan pracy; wpis przy każdym commicie |
 

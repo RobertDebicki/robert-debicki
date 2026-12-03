@@ -119,7 +119,7 @@ export function podzielNaEtapy(zdalne: string[]): string[][] {
 
 export type Odpowiedz = { status: number; tresc: Buffer };
 
-// Porównuje zawartość każdego pliku z tym, co serwer faktycznie zwraca. Błąd na jednym pliku trafia na listę, reszta jest sprawdzana dalej.
+// Porównuje zawartość każdego pliku z tym, co serwer faktycznie zwraca (pliki .php: sprawdza, że serwer je wykonuje). Błąd na jednym pliku trafia na listę, reszta jest sprawdzana dalej.
 export async function sprawdzZgodnosc(pliki: { zdalny: string; tresc: Buffer }[], pobierz: (zdalny: string) => Promise<Odpowiedz>): Promise<string[]> {
   const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
   const rozne: string[] = [];
@@ -128,6 +128,12 @@ export async function sprawdzZgodnosc(pliki: { zdalny: string; tresc: Buffer }[]
       // Błąd sieci (przekroczony czas, zerwane połączenie) ponawiamy raz: home.pl czasem odpowiada wolno na pojedynczy plik.
       // Niezgodną treść zgłaszamy od razu, bez ponawiania.
       const odp = await pobierz(p.zdalny).catch(() => pobierz(p.zdalny));
+      // Skrypt PHP serwer wykonuje, więc zamiast treści pliku zwraca wynik (np. 405 dla GET). Sprawdzamy, że działa i że nie oddaje swojego kodu.
+      if (p.zdalny.endsWith('.php')) {
+        if (odp.tresc.includes('<?php')) rozne.push(`${p.zdalny} (serwer oddaje kod źródłowy zamiast wykonać skrypt)`);
+        else if (odp.status === 404 || odp.status >= 500) rozne.push(`${p.zdalny} (skrypt nie działa, status ${odp.status})`);
+        continue;
+      }
       if (odp.status !== 200 || hash(odp.tresc) !== hash(p.tresc)) rozne.push(`${p.zdalny} (status ${odp.status}, ${odp.tresc.length} B zamiast ${p.tresc.length} B)`);
     } catch (e) {
       rozne.push(`${p.zdalny} (${(e as Error).message})`);

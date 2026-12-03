@@ -1,3 +1,9 @@
+## 2026-12-03 21:55, Claude Code
+
+**✅ Zrobione:** odbiór wdrożenia (`sprawdzZgodnosc` w `skrypty/wdroz.ts`) dla plików `.php` nie porównuje już treści (serwer wykonuje skrypt, więc oddaje wynik, nie plik). Zamiast tego sprawdza, że skrypt działa (status inny niż 404 i 5xx) i że serwer nie oddaje kodu źródłowego (`<?php`). Testy: `testy/jednostkowe/wdroz.test.ts` 42 zaliczone (3 nowe). Odbiór tej reguły na żywej produkcji: `wyslij-audyt.php` bez błędów. Zmierzone: między wdrożonym commitem 88fa5ff a `main` nie ma różnic w `src/`, `public/`, `hosting/`, `package.json`, więc produkcja odpowiada `main` pod względem strony. Zmergowana gałąź `audyt-formularz` usunięta lokalnie (nigdy nie była na GitHubie). `AGENTS.md`: opis odbioru plików `.php`.
+
+**🚧 Niezgodne ze stanem `main`:** `main` jest 5 commitów przed `origin/main` (bez `push`, czeka na zgodę Roberta); do czasu `push` GitHub nie zawiera podstrony audytu.
+
 ## 2026-12-03 21:40, Claude Code
 
 **✅ Zrobione (za zgodą Roberta w wiadomości „wgraj na home.pl, przetestuj formularz, dodaj zdarzenie do GA4”):** gałąź `audyt-formularz` scalona lokalnie do `main` (commit 88fa5ff, bez `push`), potem `npm run wdroz -- --wgraj`: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-12-18-757Z`, wgrano 235 plików.
@@ -5,7 +11,7 @@
 - Test formularza na produkcji (Playwright, 4 kroki, dane oznaczone „TEST”): odpowiedź skryptu `200 {"ok":true}`, strona pokazała podziękowanie. Dostarczenie maila do skrzynki `office@robert-debicki.pl` nie jest potwierdzone (brak dostępu do skrzynki): Robert sprawdza wiadomość „Audyt: Audyt procesów, TEST Claude” w odebranych i w spamie.
 - Zdarzenie `wyslano_formularz_audytu`: wysyłane do `dataLayer` po wysłaniu formularza, tylko przy zgodzie na analitykę (test e2e: 1 po „tak”, 0 po „nie”). Kontener GTM `GTM-T7N4RZD8`: wyzwalacz „Kliknięcia kontaktu” (id 4) ma regex `klik_email|klik_linkedin|kopiuj_email|klik_telefon` i nie obejmuje nowego zdarzenia.
 
-**🚧 Nie zrobione:** (1) dopisanie `|wyslano_formularz_audytu` do regexu wyzwalacza w GTM i publikacja kontenera (AdLoop ma do GTM tylko odczyt; do zrobienia ręcznie w panelu GTM); (2) oznaczenie zdarzenia jako kluczowego w GA4 (plan AdLoop `5a634d0b` czeka na zgodę Roberta); (3) odbiór `npm run wdroz` zgłasza „1 plik różni się”: `wyslij-audyt.php` (405 zamiast treści pliku), co jest oczekiwane dla skryptu PHP; skrypt odbioru trzeba nauczyć pomijać pliki `.php`; (4) `push` `main` na GitHub (Robert); (5) `ciasteczkaGoogle`/polityka: nowe zdarzenie nie dodaje nowych plików cookie.
+**🚧 Nie zrobione:** (1) dopisanie `|wyslano_formularz_audytu` do regexu wyzwalacza w GTM i publikacja kontenera (AdLoop ma do GTM tylko odczyt; do zrobienia ręcznie w panelu GTM); (2) oznaczenie zdarzenia jako kluczowego w GA4 (plan AdLoop `5a634d0b` czeka na zgodę Roberta); (3) odbiór `npm run wdroz` zgłosił „1 plik różni się”: `wyslij-audyt.php` (405 zamiast treści pliku): naprawione w wpisie 21:55 poniżej; (4) `push` `main` na GitHub (Robert); (5) `ciasteczkaGoogle`/polityka: nowe zdarzenie nie dodaje nowych plików cookie.
 
 **🎯 Następny krok:** Robert potwierdza dojście testowego maila, zmienia regex w GTM i publikuje kontener (instrukcja w wiadomości), zatwierdza oznaczenie zdarzenia kluczowego w GA4; potem sprawdzenie w GA4 Realtime po prawdziwym zgłoszeniu.
 
