@@ -140,10 +140,12 @@ export async function sprawdzZgodnosc(pliki: { zdalny: string; tresc: Buffer }[]
 // (curl 60, zmierzone 22.11.2026; wcześniej wdrożenia przechodziły). curl nie umie sprawdzić samej nazwy inaczej niż
 // przez `insecure`, więc dla tego hosta tożsamość serwera potwierdza przypięty klucz publiczny: `insecure` wyłącza
 // sprawdzanie łańcucha i nazwy, a `pinnedpubkey` przerywa połączenie z każdym innym kluczem.
-// Klucz zmienia się przy odnowieniu certyfikatu (obecny wygasa 14.12.2026). Wtedy curl kończy się błędem 90:
+// Klucz zmienia się przy odnowieniu certyfikatu (obecny wygasa 15.02.2027). Wtedy curl kończy się błędem 90:
 // wylicz nowy skrót i podmień stałą:
 // echo | openssl s_client -connect HOST:21 -starttls ftp -servername HOST 2>/dev/null | openssl x509 -noout -pubkey | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | openssl base64
-export const PIN_KLUCZA_HOME = 'sha256//3/UmmiQ+c86H1IkeSwEf55yTbP2oN/2WcW8VrThZ8C8=';
+// 03.12.2026: home.pl zaczął oddawać (z SNI, jak łączy się curl) certyfikat *.hosting-home.pl z poprawną nazwą i łańcuchem, ważny do 15.02.2027;
+// poprzedni klucz (certyfikat *.home.pl) kończył połączenie błędem 90. Nowy skrót policzony po pełnej weryfikacji łańcucha i nazwy (ssl.create_default_context).
+export const PIN_KLUCZA_HOME = 'sha256//6kN3YPHVGF2mYwGHw6QuNJ9JK4Fq3Wq1/XynmboLvzs=';
 const hostZPrzypieciem = (host: string) => /\.hosting-home\.pl$/.test(host);
 
 // Jeden proces curl na wiele transferów (jedna sesja zamiast setek logowań). Hasło tylko w konfiguracji podanej przez stdin.

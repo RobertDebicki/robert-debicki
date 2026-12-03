@@ -1,3 +1,9 @@
+## 2026-12-03 21:25, Claude Code
+
+**✅ Zrobione (za zgodą Roberta w wiadomości „wgraj na home.pl”):** `npm run wdroz` kończył się błędem curl 90 (klucz serwera inny niż przypięty). Zmierzone: serwer FTPS `serwer2643459.hosting-home.pl` oddaje teraz (z SNI) certyfikat `*.hosting-home.pl`, ważny od 16.01.2026 do 15.02.2027, z poprawną nazwą i łańcuchem (curl „verify ok”, Python `ssl.create_default_context` bez wyjątku); wcześniej oddawał `*.home.pl`. Podmieniony `PIN_KLUCZA_HOME` w `skrypty/wdroz.ts` na `sha256//6kN3YPHV…` (stary `3/UmmiQ…`); `--lista` przechodzi, `wdroz.test.ts` 39 zaliczonych. Zabezpieczenie nie zostało wyłączone.
+
+**🚧 Uwaga:** skoro certyfikat ma już zgodną nazwę, `insecure` i przypięcie dla `*.hosting-home.pl` są prawdopodobnie zbędne (zwykła weryfikacja przejdzie). Nie zmieniałem tego bez potrzeby; do decyzji Roberta.
+
 ## 2026-12-03 21:15, Claude Code
 
 **✅ Zrobione (gałąź `audyt-formularz`, niescalona, niewgrana na serwer):** podstrona `/audyt/` „Bezpłatny audyt” z formularzem krokowym. Wygląd z zatwierdzonej makiety `docs/makieta/audyt.html` (akceptacja Roberta 03.12: język i budowa bez uwag). Projekt: `docs/superpowers/specs/2026-12-03-audyt-formularz-design.md`, plan: `docs/superpowers/plans/2026-12-03-audyt-formularz.md`.
