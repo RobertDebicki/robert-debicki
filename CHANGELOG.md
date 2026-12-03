@@ -1,3 +1,9 @@
+## 2026-12-03 23:10, Claude Code
+
+**✅ Zrobione (za zgodą Roberta: „prawdziwa skrzynka, wgraj i wypchnij”):** Robert potwierdził, że `office@robert-debicki.pl` to prawdziwa skrzynka na home.pl (webmail `poczta.home.pl`, zajętość 0 B z 512 MB, czyli dotąd bez żadnej wiadomości). Wgranie poprawki nadawcy (`AUDYT_OD` = `office@`): kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-34-19-890Z`, 235 plików, odbiór w całości zgodny (kod 0). `git push origin main` (`5d62a71..6d4b914`; pierwsza próba zerwana przez sieć, druga przeszła). Zgłoszenie testowe z produkcji po poprawce: `200 {"ok":true}`.
+
+**🚧 Niepotwierdzone:** czy ten mail dotarł do skrzynki (Robert sprawdza odebrane i spam). Jeśli nie: wysyłka przez SMTP z logowaniem do skrzynki (hasło poza repozytorium). Ostrzeżenie kontroli tłumaczeń: `src/content/ustawienia/en.md` jest nieaktualne względem `pl.md` (dodany blok `audyt` tylko po polsku); EN do aktualizacji skillem `/tlumacz-strone`, gdy powstanie angielska wersja audytu.
+
 ## 2026-12-03 22:50, Claude Code
 
 **🚧 Problem zgłoszony przez Roberta:** zgłoszenie testowe z produkcji (i drugie z podglądu GTM) nie dotarło na `office@robert-debicki.pl`, choć skrypt odpowiedział `200 {"ok":true}` (czyli `mail()` przyjął wiadomość). Dostarczenia nie da się zmierzyć z komputera Roberta (port 25 zablokowany, sonda SMTP wygasła). Domena: A `46.242.250.87`, MX `10 robert-debicki.pl`, SPF `v=spf1 a mx ~all`, bez DMARC.
