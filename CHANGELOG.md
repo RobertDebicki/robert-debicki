@@ -1,3 +1,9 @@
+## 2026-12-03 22:25, Claude Code
+
+**✅ Zrobione (za zgodą Roberta w wiadomości „wypchnij na github i home.pl”):** `git push origin main` (`1e24105..d1b7277`, bez odrzuceń), potem `npm run wdroz -- --wgraj`: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-21-18-564Z`, wgrano 235 plików, **odbiór przeszedł w całości** („wszystkie pliki zgodne z lokalnymi, .htaccess działa”, kod wyjścia 0, w tym nowa reguła dla `.php`). `npm run test:produkcja`: 5 zaliczonych; `/audyt/` 200. Stan: `main` równy `origin/main` (przed tym wpisem), produkcja odpowiada `main`.
+
+**🚧 Niezrobione:** GTM (dopisać `|wyslano_formularz_audytu` w wyzwalaczu „Kliknięcia kontaktu” i opublikować), zdarzenie kluczowe w GA4 (plan AdLoop `5a634d0b` czeka na zgodę), potwierdzenie dojścia maila testowego do `office@robert-debicki.pl`.
+
 ## 2026-12-03 21:55, Claude Code
 
 **✅ Zrobione:** odbiór wdrożenia (`sprawdzZgodnosc` w `skrypty/wdroz.ts`) dla plików `.php` nie porównuje już treści (serwer wykonuje skrypt, więc oddaje wynik, nie plik). Zamiast tego sprawdza, że skrypt działa (status inny niż 404 i 5xx) i że serwer nie oddaje kodu źródłowego (`<?php`). Testy: `testy/jednostkowe/wdroz.test.ts` 42 zaliczone (3 nowe). Odbiór tej reguły na żywej produkcji: `wyslij-audyt.php` bez błędów. Zmierzone: między wdrożonym commitem 88fa5ff a `main` nie ma różnic w `src/`, `public/`, `hosting/`, `package.json`, więc produkcja odpowiada `main` pod względem strony. Zmergowana gałąź `audyt-formularz` usunięta lokalnie (nigdy nie była na GitHubie). `AGENTS.md`: opis odbioru plików `.php`.
