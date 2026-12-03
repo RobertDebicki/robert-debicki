@@ -239,6 +239,8 @@ test('EN: wysyłka niesie język strony, podziękowanie po angielsku, zdarzenie 
   await page.locator('#zgoda-kontakt').check();
   await page.waitForTimeout(3100);
   await page.locator('#formularz-dalej').click();
+  // toHaveText przechodzi też na ukrytym nagłówku, więc najpierw czekamy, aż podziękowanie będzie widoczne (po wysyłce).
+  await expect(page.locator('#formularz-ok')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#formularz-ok h3')).toHaveText('Thank you, your request arrived.');
   expect(wyslane).toMatchObject({ jezyk: 'en', typ: 'procesy', imie: 'Anna', zgoda: true });
 });

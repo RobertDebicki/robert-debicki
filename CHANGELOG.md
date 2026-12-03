@@ -1,3 +1,9 @@
+## 2026-12-04 00:55, Claude Code
+
+**✅ Zrobione:** commit `39ec29c` powstał przy jednym niezaliczonym teście e2e (221 z 222). Przyczyna w teście: `toHaveText` przechodzi na ukrytym nagłówku, więc asercja wyprzedzała wysyłkę. Test czeka teraz na widoczność; powtórzony 8 razy bez błędu.
+**✅ Stan gałęzi `audyt-en` (niewgrana, niewypchnięta):** `npm test` 296 zaliczonych (1 pominięty), e2e 222 zaliczone (1 pominięty, kopia z portami 4699/4700), pełna ścieżka z lokalnym PHP w PL i EN, sekrety 0, wzorce 0.
+**🎯 Następny krok:** po zgodzie Roberta scalenie do `main`, wgranie, push; na produkcji GET `wyslij-audyt.php` (ma być 200 z żetonem) i zgłoszenia testowe PL i EN; Robert potwierdza dojście maila.
+
 ## 2026-12-04 00:40, Claude Code
 
 **✅ Zrobione:** poprawki po przeglądzie ochrony antyspamowej: (1) gdy katalogu na klucz nie da się użyć lub nie jest nasz, skrypt odpowiada 503 (`serwer`) i loguje błąd, zamiast po cichu odrzucać wszystkich; (2) żeton jest zużywany przed naliczeniem limitu, więc powtórki nie blokują formularza; (3) filtr treści zawężony (tylko znaczniki linków i skryptów, więcej niż 5 linków, link w imieniu), bo odrzucał prawdziwe opisy; (4) sprzątanie żetonów po czasie pliku; (5) limity czasu zapytań w przeglądarce. Wpis 00:15 o „więcej niż 2 linkach i linku w branży” jest tym samym zastąpiony.
