@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const TERAZ = 1_800_000_000; // sekundy
 const dobre = () => ({
+  jezyk: 'pl',
   typ: 'procesy',
   problem: 'Co tydzień przepisujemy zamówienia z maili do arkusza.',
   www: '',
@@ -31,7 +32,7 @@ function uruchom(przeslij: Record<string, unknown>, nad: Record<string, unknown>
   const we = { body: JSON.stringify(przeslij), serwer: SERWER, ip: '203.0.113.5', teraz: TERAZ, katalog, ...nad };
   const w = spawnSync('php', ['testy/php/harness.php'], { input: JSON.stringify(we), encoding: 'utf8' });
   if (w.status !== 0) throw new Error(`php: ${w.stderr || w.stdout}`);
-  return JSON.parse(w.stdout) as { status: number; odp: { ok: boolean; blad?: string }; wyslane: { do: string; temat: string; tresc: string; naglowki: string }[] };
+  return JSON.parse(w.stdout) as { status: number; odp: { ok: boolean; blad?: string; kod?: string }; wyslane: { do: string; temat: string; tresc: string; naglowki: string }[] };
 }
 
 describe('wyslij-audyt.php', () => {
@@ -56,6 +57,7 @@ describe('wyslij-audyt.php', () => {
     const r = uruchom({ ...dobre(), trwalo: 1000 });
     expect(r.status).toBe(429);
     expect(r.odp.blad).toMatch(/Odczekaj/);
+    expect(r.odp.kod).toBe('za-szybko');
     expect(r.wyslane).toHaveLength(0);
   });
   it('czas z przeglądarki jest różnicą jej zegara: nie zależy od zegara serwera, ale musi być liczbą', () => {
@@ -93,7 +95,9 @@ describe('wyslij-audyt.php', () => {
   });
   it('limit: szósty wniosek z jednego IP w godzinę dostaje 429, inny IP przechodzi', () => {
     for (let i = 0; i < 5; i++) expect(uruchom(dobre()).status).toBe(200);
-    expect(uruchom(dobre()).status).toBe(429);
+    const nad = uruchom(dobre());
+    expect(nad.status).toBe(429);
+    expect(nad.odp.kod).toBe('limit');
     expect(uruchom(dobre(), { ip: '198.51.100.9' }).status).toBe(200);
     expect(uruchom(dobre(), { teraz: TERAZ + 3700 }).status).toBe(200);
   });
@@ -112,6 +116,23 @@ describe('wyslij-audyt.php', () => {
     expect(uruchom({ ...dobre(), email: 'zażółć@domena.pl' }).status).toBe(200);
     for (const zly of ['a,b@x.pl', '"a"@x.pl', 'a@x.pl>', 'a@x.pl;b@y.pl']) expect(uruchom({ ...dobre(), email: zly }).status).toBe(400);
     expect(uruchom({ ...dobre(), typ: 'strona', problem: '', www: 'https://żółć.pl' }).status).toBe(200);
+  });
+  it('język strony: EN dopisuje znacznik do tematu i treści, brak albo nieznany język oznacza PL', () => {
+    const temat = (m: { temat: string }) => Buffer.from(m.temat.replace('=?UTF-8?B?', '').replace('?=', ''), 'base64').toString('utf8');
+    const en = uruchom({ ...dobre(), jezyk: 'en' }).wyslane[0];
+    expect(temat(en)).toMatch(/\[EN\]$/);
+    expect(en.tresc).toContain('Język strony: EN');
+    for (const j of ['pl', 'xx', undefined]) {
+      const m = uruchom({ ...dobre(), jezyk: j }).wyslane[0];
+      expect(temat(m)).not.toMatch(/\[EN\]/);
+      expect(m.tresc).toContain('Język strony: PL');
+    }
+  });
+  it('odpowiedzi błędów mają kod do tłumaczenia po stronie przeglądarki', () => {
+    expect(uruchom(dobre(), { serwer: { ...SERWER, REQUEST_METHOD: 'GET' } }).odp.kod).toBe('metoda');
+    expect(uruchom(dobre(), { serwer: { ...SERWER, HTTP_ORIGIN: 'https://zly.pl' } }).odp.kod).toBe('zrodlo');
+    expect(uruchom(dobre(), { wysylka_zawodzi: true }).odp.kod).toBe('wysylka');
+    expect(uruchom({ ...dobre(), zgoda: false }).odp.kod).toBe('pola');
   });
   it('gdy mail() zawodzi, odpowiada 502 z komunikatem', () => {
     const r = uruchom(dobre(), { wysylka_zawodzi: true });

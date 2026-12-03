@@ -380,7 +380,7 @@ const USTAWIENIA: Pole = {
           lista('wiersze', 'Wiersze', { label_singular: 'wiersz', min: 1, summary: '{{fields.nazwa}}', fields: [tekst('nazwa', 'Nazwa'), tekst('wartosc', 'Wartość')] }),
         ]),
         { ...obiekt('rekruter', 'Podstrona dla rekrutera', POLA_REKRUTERA), required: false, hint: 'Podstrona /dla-rekruterow/ (w EN /en/for-recruiters/) i linki do niej w menu i w kontakcie pokazują się, gdy ten blok jest wypełniony.' },
-        { ...obiekt('audyt', 'Podstrona „Bezpłatny audyt”', POLA_AUDYTU), required: false, hint: 'Podstrona /audyt/ i linki do niej pokazują się, gdy ten blok jest wypełniony. Na razie tylko po polsku.' },
+        { ...obiekt('audyt', 'Podstrona „Bezpłatny audyt”', POLA_AUDYTU), required: false, hint: 'Podstrona /audyt/ (w EN /en/free-audit/) i linki do niej pokazują się, gdy ten blok jest wypełniony. Wypełnij zawsze oba języki.' },
         obiekt('kontakt', 'Kontakt', [
           tekst('tytul', 'Tytuł sekcji'),
           dlugi('wstep', 'Wstęp'),

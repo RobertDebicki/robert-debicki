@@ -118,9 +118,10 @@ function audyt_limit_przekroczony(string $katalog, string $ip, int $teraz): bool
  */
 function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij, string $katalog, int $teraz): array
 {
-    $blad = fn (int $s, string $t): array => [$s, ['ok' => false, 'blad' => $t]];
-    if (($serwer['REQUEST_METHOD'] ?? '') !== 'POST') return $blad(405, 'Metoda niedozwolona.');
-    if (stripos((string) ($serwer['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) return $blad(415, 'Nieobsługiwany typ danych.');
+    // `kod` pozwala przeglądarce pokazać komunikat w języku strony (pl albo en); `blad` to tekst po polsku.
+    $blad = fn (int $s, string $t, string $kod): array => [$s, ['ok' => false, 'blad' => $t, 'kod' => $kod]];
+    if (($serwer['REQUEST_METHOD'] ?? '') !== 'POST') return $blad(405, 'Metoda niedozwolona.', 'metoda');
+    if (stripos((string) ($serwer['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) return $blad(415, 'Nieobsługiwany typ danych.', 'typ');
     $origin = (string) ($serwer['HTTP_ORIGIN'] ?? '');
     if ($origin === '' && !empty($serwer['HTTP_REFERER'])) {
         $r = parse_url((string) $serwer['HTTP_REFERER']);
@@ -128,27 +129,29 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
     }
     $dozwolone = [AUDYT_ORIGIN];
     if (($serwer['AUDYT_LOKALNIE'] ?? '') === '1') $dozwolone[] = (string) ($serwer['AUDYT_ORIGIN_LOKALNY'] ?? '');
-    if (!in_array($origin, $dozwolone, true)) return $blad(403, 'Niedozwolone źródło żądania.');
-    if (strlen($body) > AUDYT_MAX_BAJTOW) return $blad(413, 'Zgłoszenie jest za długie.');
+    if (!in_array($origin, $dozwolone, true)) return $blad(403, 'Niedozwolone źródło żądania.', 'zrodlo');
+    if (strlen($body) > AUDYT_MAX_BAJTOW) return $blad(413, 'Zgłoszenie jest za długie.', 'rozmiar');
     $d = json_decode($body, true);
-    if (!is_array($d)) return $blad(400, 'Nieprawidłowe dane.');
+    if (!is_array($d)) return $blad(400, 'Nieprawidłowe dane.', 'dane');
 
     // Boty: pole-pułapka i zbyt szybkie wysłanie. Odpowiadamy sukcesem, żeby nie podpowiadać obejścia.
     // `trwalo` to milisekundy od otwarcia strony, liczone w przeglądarce (różnica dwóch odczytów jej zegara, więc bez wpływu przesunięcia zegara).
     $trwalo = $d['trwalo'] ?? null;
-    if (!is_int($trwalo) && !is_float($trwalo)) return $blad(400, 'Odśwież stronę i spróbuj ponownie.');
+    if (!is_int($trwalo) && !is_float($trwalo)) return $blad(400, 'Odśwież stronę i spróbuj ponownie.', 'odswiez');
     if (audyt_tekst($d, 'pole_kontrolne') !== '') return [200, ['ok' => true]];
-    if ($trwalo < AUDYT_MIN_SEKUND * 1000) return $blad(429, 'Za szybko. Odczekaj chwilę i wyślij ponownie.');
+    if ($trwalo < AUDYT_MIN_SEKUND * 1000) return $blad(429, 'Za szybko. Odczekaj chwilę i wyślij ponownie.', 'za-szybko');
 
     $bledy = audyt_bledy($d);
-    if ($bledy) return [400, ['ok' => false, 'blad' => 'Sprawdź pola formularza.', 'pola' => $bledy]];
-    if (audyt_limit_przekroczony($katalog, $ip, $teraz)) return $blad(429, 'Za dużo zgłoszeń. Spróbuj za godzinę albo napisz mailem.');
+    if ($bledy) return [400, ['ok' => false, 'blad' => 'Sprawdź pola formularza.', 'kod' => 'pola', 'pola' => $bledy]];
+    if (audyt_limit_przekroczony($katalog, $ip, $teraz)) return $blad(429, 'Za dużo zgłoszeń. Spróbuj za godzinę albo napisz mailem.', 'limit');
 
     $typ = audyt_tekst($d, 'typ');
+    $en = audyt_tekst($d, 'jezyk') === 'en'; // wersja językowa strony, z której przyszło zgłoszenie
     $imie = audyt_jedna_linia(audyt_tekst($d, 'imie'));
     $email = audyt_tekst($d, 'email');
     $linie = [
         'Rodzaj audytu: ' . AUDYT_RODZAJE[$typ],
+        'Język strony: ' . ($en ? 'EN' : 'PL'),
         'Imię: ' . $imie,
         'E-mail: ' . $email,
         'Telefon: ' . (audyt_tekst($d, 'telefon') ?: '(brak)'),
@@ -164,7 +167,7 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
         '',
         'Zgoda na kontakt: tak (formularz na robert-debicki.pl, ' . gmdate('Y-m-d H:i', $teraz) . ' UTC)',
     ];
-    $temat = '=?UTF-8?B?' . base64_encode('Audyt: ' . AUDYT_RODZAJE[$typ] . ', ' . $imie) . '?=';
+    $temat = '=?UTF-8?B?' . base64_encode('Audyt: ' . AUDYT_RODZAJE[$typ] . ', ' . $imie . ($en ? ' [EN]' : '')) . '?=';
     $naglowki = implode("\r\n", [
         'From: ' . AUDYT_OD,
         'Reply-To: ' . $email,
@@ -172,7 +175,7 @@ function audyt_obsluz(string $body, array $serwer, string $ip, callable $wyslij,
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
     ]);
-    if (!$wyslij(AUDYT_DO, $temat, implode("\n", $linie), $naglowki)) return $blad(502, 'Nie udało się wysłać zgłoszenia. Napisz do mnie mailem.');
+    if (!$wyslij(AUDYT_DO, $temat, implode("\n", $linie), $naglowki)) return $blad(502, 'Nie udało się wysłać zgłoszenia. Napisz do mnie mailem.', 'wysylka');
     return [200, ['ok' => true]];
 }
 

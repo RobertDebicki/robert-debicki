@@ -29,7 +29,7 @@ npm run wdroz -- --na-sucho   # hosting home.pl (FTPS): lista plików; też --li
 | `skrypty/dnk.ts`, `skrypty/analizator.ts` | Kontrola wpisu i usługi według zasad DNK; okienka do jego analizatora |
 | `docs/makieta/index.html` | Źródło prawdy wyglądu |
 | `docs/makieta/audyt.html` | Zatwierdzony wygląd podstrony `/audyt/` (03.12.2026) |
-| `src/components/StronaAudytu.astro`, `FormularzAudytu.astro`, `src/scripts/audyt-formularz.ts`, `src/lib/formularz-audytu.ts` | Podstrona audytu i formularz krokowy. Teksty: blok `audyt` w `src/content/ustawienia/pl.md` (edytowalne w panelu); napisy interfejsu formularza: `src/lib/audyt-etykiety.ts` |
+| `src/components/StronaAudytu.astro`, `FormularzAudytu.astro`, `src/scripts/audyt-formularz.ts`, `src/lib/formularz-audytu.ts` | Podstrona audytu i formularz krokowy. Strony: `/audyt/` i `/en/free-audit/`. Teksty: blok `audyt` w `src/content/ustawienia/pl.md` i `en.md` (edytowalne w panelu; parytet kluczy pilnuje `testy/jednostkowe/audyt-parytet.test.ts`); napisy interfejsu formularza w obu językach: `src/lib/audyt-etykiety.ts` |
 | `public/wyslij-audyt.php` | Skrypt wysyłający zgłoszenie z formularza mailem na `office@robert-debicki.pl` (stała `AUDYT_DO`). Bez zapisu zgłoszeń. Testy: `testy/jednostkowe/wyslij-audyt-php.test.ts` (wymagają `php` w CLI), `testy/e2e/audyt.spec.ts`. Wgrywa się razem z `dist/`; odbiór wdrożenia (`npm run wdroz`) nie porównuje jego treści, tylko sprawdza, że serwer go wykonuje (status inny niż 404 i 5xx) i nie oddaje kodu (`<?php`); lokalny test: `AUDYT_PLIK_TESTOWY=/tmp/poczta.txt AUDYT_ORIGIN_LOKALNY=http://localhost:8765 php -S localhost:8765 -t dist` |
 | `docs/superpowers/specs/`, `plans/` | Projekt i plan budowy |
 | `CHANGELOG.md` | Stan pracy; wpis przy każdym commicie |
@@ -37,12 +37,14 @@ npm run wdroz -- --na-sucho   # hosting home.pl (FTPS): lista plików; też --li
 ## Twarde zasady
 Zakazane w treści i wyglądzie (porażka, nawet jeśli technicznie działa):
 - Wygląd jak szablon: siatka kropek, `// komentarze`, zielony neon, Inter, Space Grotesk, karty z poświatą.
-- Treść spoza zakresu. Zakres treści: automatyzacja procesów, AI i kod oraz (wyjątek, decyzja Roberta 03.12.2026) audyt strony internetowej na podstronie `/audyt/`. Kontrola treści (`npm run sprawdz:tresc`) pilnuje listy wzorców zapisanej jako skróty (`WZORCE` w `skrypty/sprawdz-tresc.ts`); jawnej listy nie wpisujemy do repozytorium.
+- Treść spoza zakresu. Zakres treści: automatyzacja procesów, AI i kod oraz (wyjątek, decyzja Roberta 03.12.2026) audyt strony internetowej na podstronach `/audyt/` i `/en/free-audit/`. Kontrola treści (`npm run sprawdz:tresc`) pilnuje listy wzorców zapisanej jako skróty (`WZORCE` w `skrypty/sprawdz-tresc.ts`); jawnej listy nie wpisujemy do repozytorium.
 - Liczba projektów w treści.
 - Nazwy klientów przy wdrożeniach i projektach. Klientów opisujemy branżą.
 - Fakty, których Robert nie podał. Bez zmyślonych metryk.
 - Długie i krótkie myślniki w treści. Tylko zwykły dywiz w zakresach dat.
 - Klucze, tokeny i dane klientów w publicznym repo. Skany referencji nigdy w repo (leżą w R2, w repo tylko adres).
+
+- **Każda strona w dwóch wersjach (reguła Roberta 03.12.2026):** nowa strona, formularz czy funkcja widoczna dla odwiedzających powstaje od razu po polsku i po angielsku (en-US): teksty, etykiety interfejsu, komunikaty błędów, polityka prywatności, `hreflang`, przełącznik, menu i testy obu wersji. Wyjątek tylko na wyraźne polecenie Roberta.
 
 Ograniczenia globalne planu:
 - Fonty: Anybody (nagłówki, `wdth` 110-125, waga 800-850), Onest (tekst), Spline Sans Mono (etykiety). Paleta: pomarańcz `#EF7F1A` z logo (od 23.10, wcześniej `#ff5a1f`; ten sam w trybie ciemnym), `#d0201a`, `#ffc400`, `#131412`, papier `#f4f5f1`, reszta trybu ciemnego jak w makiecie. Logo: `docs/logo/` (źródło od grafika `zrodlo-grafik.svg`), pliki w `src/assets/logo/` i favicony generują `node skrypty/logo-z-fontu.mjs` oraz `node skrypty/favicony.mjs` (sharp z zależności Astro). Nie edytować SVG logo ręcznie.

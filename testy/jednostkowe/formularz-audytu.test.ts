@@ -64,6 +64,25 @@ describe('blednePola', () => {
   });
 });
 
+describe('blednePola po angielsku', () => {
+  it('te same pola są błędne, a komunikaty po angielsku', () => {
+    const b = blednePola({ ...dobre(), problem: '', email: 'x', zgoda: false, imie: '' }, 'en');
+    expect(Object.keys(b).sort()).toEqual(Object.keys(blednePola({ ...dobre(), problem: '', email: 'x', zgoda: false, imie: '' })).sort());
+    expect(b.problem).toMatch(/Describe the problem/);
+    expect(b.email).toBe('Enter a valid email address.');
+    expect(b.zgoda).toBe('Check the consent box.');
+    expect(b.imie).toBe('Enter your first name.');
+  });
+  it('limit znaków i adres strony po angielsku', () => {
+    expect(blednePola({ ...dobre(), branza: 'a'.repeat(121) }, 'en').branza).toBe('At most 120 characters.');
+    expect(blednePola({ ...dobre(), typ: 'strona', problem: '', www: 'ftp://x.pl' }, 'en').www).toMatch(/https:\/\//);
+  });
+  it('żaden komunikat angielski nie zawiera polskich znaków', () => {
+    const wszystkie = blednePola({ typ: 'x' as never, problem: 'a', www: 'x', cel: 'a'.repeat(2000), branza: '', wielkosc: 'x' as never, narzedzia: 'a'.repeat(400), imie: '', email: 'x', telefon: 'abc', zgoda: false }, 'en');
+    for (const m of Object.values(wszystkie)) expect(m).not.toMatch(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/);
+  });
+});
+
 describe('zgloszenieZFormularza', () => {
   it('składa zgłoszenie z pól formularza i przycina spacje', () => {
     const dane = new FormData();

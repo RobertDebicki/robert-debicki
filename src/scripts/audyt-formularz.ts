@@ -1,4 +1,4 @@
-import { AUDYT_ETYKIETY } from '../lib/audyt-etykiety';
+import { etykietyAudytu } from '../lib/audyt-etykiety';
 import { blednePola, zgloszenieZFormularza, type Bledy, type Zgloszenie } from '../lib/formularz-audytu';
 
 const KROKI: (keyof Zgloszenie)[][] = [['typ'], ['problem', 'www', 'cel'], ['branza', 'wielkosc', 'narzedzia'], ['imie', 'email', 'telefon', 'zgoda']];
@@ -7,6 +7,8 @@ const ADRES = '/wyslij-audyt.php';
 const f = document.getElementById('formularz-audytu') as HTMLFormElement | null;
 if (f) {
   f.dataset.js = '';
+  const jez = f.dataset.jezyk === 'en' ? 'en' : 'pl';
+  const E = etykietyAudytu(jez);
   const otwarto = Date.now();
   const kroki = [...f.querySelectorAll<HTMLElement>('.krok')];
   const postep = [...f.querySelectorAll<HTMLElement>('.prog i')];
@@ -21,7 +23,7 @@ if (f) {
   function pokaz() {
     kroki.forEach((k, n) => k.classList.toggle('akt', n === i));
     postep.forEach((p, n) => p.classList.toggle('on', n <= i));
-    licznik.textContent = AUDYT_ETYKIETY.formularz.krokZ(i + 1);
+    licznik.textContent = E.formularz.krokZ(i + 1);
     wstecz.style.visibility = i ? 'visible' : 'hidden';
     dalej.textContent = i === 3 ? dalej.dataset.wyslij! : dalej.dataset.dalej!;
     f!.querySelectorAll<HTMLElement>('[data-dla]').forEach((p) => {
@@ -45,7 +47,7 @@ if (f) {
   /** Błędy z całej walidacji, ale tylko dla pól widocznych w danym kroku. */
   function sprawdzKrok(n: number): boolean {
     const z = zgloszenieZFormularza(new FormData(f!));
-    const b = blednePola(z);
+    const b = blednePola(z, jez);
     const pola = KROKI[n].filter((p) => !(p === 'www' && rodzaj() === 'procesy') && !(p === 'problem' && rodzaj() === 'strona'));
     const pierwszy = pokazBledy(b, pola);
     if (pierwszy) pierwszy.focus();
@@ -57,13 +59,13 @@ if (f) {
     // Pola ukryte dla wybranego rodzaju audytu nie jadą na serwer (zostałyby po zmianie wyboru w kroku 1).
     if (z.typ === 'procesy') z.www = '';
     if (z.typ === 'strona') z.problem = '';
-    const dane = { ...z, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), trwalo: Date.now() - otwarto };
+    const dane = { ...z, jezyk: jez, pole_kontrolne: String(new FormData(f!).get('pole_kontrolne') ?? ''), trwalo: Date.now() - otwarto };
     dalej.disabled = true;
     dalej.textContent = dalej.dataset.wysylanie!;
     awaria.textContent = '';
     try {
       const odp = await fetch(ADRES, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dane) });
-      const json = (await odp.json().catch(() => ({}))) as { ok?: boolean; blad?: string; pola?: string[] };
+      const json = (await odp.json().catch(() => ({}))) as { ok?: boolean; kod?: string; pola?: string[] };
       if (odp.ok && json.ok) {
         kroki.forEach((k) => k.classList.remove('akt'));
         document.getElementById('formularz-nawig')!.style.display = 'none';
@@ -80,12 +82,13 @@ if (f) {
         // Błąd z serwera, którego przeglądarka nie wykryła: komunikat przy samym polu, żeby było wiadomo, co poprawić.
         for (const pole of json.pola) {
           const opis = document.getElementById(`blad-${pole}`);
-          if (opis && !opis.textContent) opis.textContent = 'Sprawdź to pole.';
+          if (opis && !opis.textContent) opis.textContent = E.formularz.poleSerwer;
         }
-        awaria.textContent = json.blad ?? '';
+        // Błąd pola, które nie ma miejsca na komunikat (np. rodzaj audytu): ogólny komunikat zamiast ciszy.
+        if (!json.pola.some((p) => document.getElementById(`blad-${p}`))) awaria.textContent = f!.dataset.awaria!;
         return;
       }
-      awaria.textContent = odp.status === 429 && json.blad ? json.blad : f!.dataset.awaria!;
+      awaria.textContent = json.kod === 'za-szybko' ? E.formularz.zaSzybko : json.kod === 'limit' ? E.formularz.limit : f!.dataset.awaria!;
     } catch {
       awaria.textContent = f!.dataset.awaria!;
     } finally {

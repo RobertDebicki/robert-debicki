@@ -37,31 +37,59 @@ function adresHttp(w: string): boolean {
   }
 }
 
-/** Zwraca błędy po polsku, pod kluczem pola. Pusty obiekt oznacza zgłoszenie poprawne. */
-export function blednePola(z: Zgloszenie): Bledy {
+const KOMUNIKATY = {
+  pl: {
+    typ: 'Wybierz, co sprawdzić.',
+    problem: `Opisz problem w kilku słowach (co najmniej ${MIN_PROBLEM} znaków).`,
+    limit: (n: number) => `Najwyżej ${n} znaków.`,
+    www: 'Podaj adres strony zaczynający się od https://',
+    branza: 'Napisz, czym zajmuje się firma.',
+    wielkosc: 'Wybierz wielkość firmy.',
+    imie: 'Podaj imię.',
+    email: 'Podaj poprawny adres e-mail.',
+    telefon: 'Podaj numer, np. +48 600 100 200.',
+    zgoda: 'Zaznacz zgodę na kontakt.',
+  },
+  en: {
+    typ: 'Choose what to check.',
+    problem: `Describe the problem in a few words (at least ${MIN_PROBLEM} characters).`,
+    limit: (n: number) => `At most ${n} characters.`,
+    www: 'Enter a website address starting with https://',
+    branza: 'Tell me what the company does.',
+    wielkosc: 'Choose the company size.',
+    imie: 'Enter your first name.',
+    email: 'Enter a valid email address.',
+    telefon: 'Enter a number, e.g. +48 600 100 200.',
+    zgoda: 'Check the consent box.',
+  },
+} as const;
+
+/** Zwraca błędy w języku strony (pl albo en), pod kluczem pola. Pusty obiekt oznacza zgłoszenie poprawne. */
+export function blednePola(z: Zgloszenie, jezyk: 'pl' | 'en' = 'pl'): Bledy {
+  const m = KOMUNIKATY[jezyk];
   const b: Bledy = {};
   const tekst = (n: keyof typeof LIMITY, v: string) => {
-    if (v.length > LIMITY[n]) b[n] = `Najwyżej ${LIMITY[n]} znaków.`;
+    if (v.length > LIMITY[n]) b[n] = m.limit(LIMITY[n]);
   };
-  if (!RODZAJE.includes(z.typ)) b.typ = 'Wybierz, co sprawdzić.';
+  if (!RODZAJE.includes(z.typ)) b.typ = m.typ;
   const procesy = z.typ === 'procesy' || z.typ === 'oba';
   const strona = z.typ === 'strona' || z.typ === 'oba';
-  if (procesy && z.problem.trim().length < MIN_PROBLEM) b.problem = `Opisz problem w kilku słowach (co najmniej ${MIN_PROBLEM} znaków).`;
+  if (procesy && z.problem.trim().length < MIN_PROBLEM) b.problem = m.problem;
   tekst('problem', z.problem);
   tekst('cel', z.cel);
-  if (strona && !adresHttp(z.www.trim())) b.www = 'Podaj adres strony zaczynający się od https://';
+  if (strona && !adresHttp(z.www.trim())) b.www = m.www;
   tekst('www', z.www);
-  if (!z.branza.trim()) b.branza = 'Napisz, czym zajmuje się firma.';
+  if (!z.branza.trim()) b.branza = m.branza;
   tekst('branza', z.branza);
-  if (!WIELKOSCI.includes(z.wielkosc)) b.wielkosc = 'Wybierz wielkość firmy.';
+  if (!WIELKOSCI.includes(z.wielkosc)) b.wielkosc = m.wielkosc;
   tekst('narzedzia', z.narzedzia);
-  if (!z.imie.trim()) b.imie = 'Podaj imię.';
+  if (!z.imie.trim()) b.imie = m.imie;
   tekst('imie', z.imie);
-  if (!EMAIL.test(z.email.trim())) b.email = 'Podaj poprawny adres e-mail.';
+  if (!EMAIL.test(z.email.trim())) b.email = m.email;
   tekst('email', z.email);
-  if (z.telefon.trim() && !TELEFON.test(z.telefon.trim())) b.telefon = 'Podaj numer, np. +48 600 100 200.';
+  if (z.telefon.trim() && !TELEFON.test(z.telefon.trim())) b.telefon = m.telefon;
   tekst('telefon', z.telefon);
-  if (!z.zgoda) b.zgoda = 'Zaznacz zgodę na kontakt.';
+  if (!z.zgoda) b.zgoda = m.zgoda;
   return b;
 }
 

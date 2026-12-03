@@ -1,3 +1,9 @@
+## 2026-12-03 23:40, Claude Code
+
+**✅ Zrobione (gałąź `audyt-en`, niewgrane):** angielska wersja audytu `/en/free-audit/` (blok `audyt` w `en.md`, etykiety i komunikaty błędów w obu językach, kody błędów ze skryptu PHP, pole `jezyk` i znacznik `[EN]` w temacie maila, polityka prywatności EN, `hreflang`, przełącznik, menu, strony audytu w `llms.txt`). Reguła Roberta „każda strona w PL i EN” w `AGENTS.md`. Przegląd świeżego agenta: 0 błędów wysokich i średnich, 3 niskie poprawione.
+**✅ Sprawdzone przed poprawkami z przeglądu:** `npm test` 289 zaliczonych (1 pominięty), e2e 219 zaliczonych (1 pominięty) na kopii projektu z portami 4699/4700, bo 4399 zajmował podgląd innego projektu.
+**🚧 Do zrobienia:** `en.md` ustawień ma `tlumaczenie: ai` (Robert czyta angielskie teksty); wgranie i push po zgodzie; po wgraniu jedno zgłoszenie testowe z EN.
+
 ## 2026-12-03 23:10, Claude Code
 
 **✅ Zrobione (za zgodą Roberta: „prawdziwa skrzynka, wgraj i wypchnij”):** Robert potwierdził, że `office@robert-debicki.pl` to prawdziwa skrzynka na home.pl (webmail `poczta.home.pl`, zajętość 0 B z 512 MB, czyli dotąd bez żadnej wiadomości). Wgranie poprawki nadawcy (`AUDYT_OD` = `office@`): kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-34-19-890Z`, 235 plików, odbiór w całości zgodny (kod 0). `git push origin main` (`5d62a71..6d4b914`; pierwsza próba zerwana przez sieć, druga przeszła). Zgłoszenie testowe z produkcji po poprawce: `200 {"ok":true}`.

@@ -1,19 +1,20 @@
 ---
-import { AUDYT_ETYKIETY as E } from '../lib/audyt-etykiety';
+import { etykietyAudytu } from '../lib/audyt-etykiety';
 import { WIELKOSCI } from '../lib/formularz-audytu';
-import { etykiety } from '../lib/jezyki';
+import { etykiety, type Jezyk } from '../lib/jezyki';
 
 interface Props {
+  jezyk: Jezyk;
   podpowiedzi: string[];
   awaria: string;
   sukces: { tytul: string; tekst: string };
 }
-const { podpowiedzi, awaria, sukces } = Astro.props;
-const f = E.formularz;
+const { jezyk, podpowiedzi, awaria, sukces } = Astro.props;
+const f = etykietyAudytu(jezyk).formularz;
 const p = f.pola;
-const polityka = etykiety('pl').politykaAdres;
+const polityka = etykiety(jezyk).politykaAdres;
 ---
-<form class="form" id="formularz-audytu" novalidate data-awaria={awaria} action="/wyslij-audyt.php" method="post">
+<form class="form" id="formularz-audytu" novalidate data-jezyk={jezyk} data-awaria={awaria} action="/wyslij-audyt.php" method="post">
   <header><span class="mono" id="formularz-krok" aria-live="polite">{f.krokZ(1)}</span><span class="mono">{f.tytulPaska}</span></header>
   <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
   <p class="bez-js">{f.bezJs}</p>
@@ -57,7 +58,7 @@ const polityka = etykiety('pl').politykaAdres;
     <p class="pod">{f.kroki[2].pod}</p>
     <div class="pole"><label for="branza">{p.branza.etykieta}</label><input type="text" id="branza" name="branza" maxlength="120" placeholder={p.branza.placeholder} aria-describedby="blad-branza" /><p class="blad" id="blad-branza" role="alert"></p></div>
     <div class="pole"><label for="wielkosc">{p.wielkosc.etykieta}</label>
-      <select id="wielkosc" name="wielkosc" aria-describedby="blad-wielkosc">{WIELKOSCI.map((w) => <option value={w}>{w}</option>)}</select><p class="blad" id="blad-wielkosc" role="alert"></p></div>
+      <select id="wielkosc" name="wielkosc" aria-describedby="blad-wielkosc">{WIELKOSCI.map((w, n) => <option value={w}>{f.wielkosci[n]}</option>)}</select><p class="blad" id="blad-wielkosc" role="alert"></p></div>
     <div class="pole"><label for="narzedzia">{p.narzedzia.etykieta}</label><input type="text" id="narzedzia" name="narzedzia" maxlength="300" placeholder={p.narzedzia.placeholder} aria-describedby="blad-narzedzia" /><p class="blad" id="blad-narzedzia" role="alert"></p></div>
   </div>
 
