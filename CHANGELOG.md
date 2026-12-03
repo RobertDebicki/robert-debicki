@@ -1,3 +1,10 @@
+## 2026-12-03 22:50, Claude Code
+
+**🚧 Problem zgłoszony przez Roberta:** zgłoszenie testowe z produkcji (i drugie z podglądu GTM) nie dotarło na `office@robert-debicki.pl`, choć skrypt odpowiedział `200 {"ok":true}` (czyli `mail()` przyjął wiadomość). Dostarczenia nie da się zmierzyć z komputera Roberta (port 25 zablokowany, sonda SMTP wygasła). Domena: A `46.242.250.87`, MX `10 robert-debicki.pl`, SPF `v=spf1 a mx ~all`, bez DMARC.
+**⚠️ Najbardziej prawdopodobna przyczyna (niepotwierdzona):** nadawca `formularz@robert-debicki.pl` nie istnieje jako skrzynka na home.pl, więc wiadomość jest odrzucana lub gubiona.
+**✅ Zrobione lokalnie (niewgrane, czeka na zgodę Roberta na wgranie):** `AUDYT_OD` w `public/wyslij-audyt.php` zmieniony na istniejący `office@robert-debicki.pl`; testy skryptu 14 zaliczonych; spec zaktualizowany.
+**🎯 Następny krok:** Robert potwierdza, czy `office@` jest skrzynką na home.pl czy przekierowaniem (np. do Gmaila) i sprawdza spam; po zgodzie wgranie poprawki i kolejne zgłoszenie testowe. Jeśli to nie pomoże: wysyłka przez SMTP z logowaniem do skrzynki (hasło poza repozytorium).
+
 ## 2026-12-03 22:25, Claude Code
 
 **✅ Zrobione (za zgodą Roberta w wiadomości „wypchnij na github i home.pl”):** `git push origin main` (`1e24105..d1b7277`, bez odrzuceń), potem `npm run wdroz -- --wgraj`: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-03T20-21-18-564Z`, wgrano 235 plików, **odbiór przeszedł w całości** („wszystkie pliki zgodne z lokalnymi, .htaccess działa”, kod wyjścia 0, w tym nowa reguła dla `.php`). `npm run test:produkcja`: 5 zaliczonych; `/audyt/` 200. Stan: `main` równy `origin/main` (przed tym wpisem), produkcja odpowiada `main`.

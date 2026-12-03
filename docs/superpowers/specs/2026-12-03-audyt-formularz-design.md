@@ -31,7 +31,7 @@ Wybrane 1. Mój wybór, Robert zaakceptował kierunek „najbardziej optymalne�
 
 ## Projekt techniczny (wybory wykonawcy)
 - `src/lib/formularz-audytu.ts`: czysta walidacja po stronie przeglądarki i testy. Serwer waliduje ponownie, niezależnie.
-- `public/wyslij-audyt.php`: przyjmuje JSON, odrzuca puste pole-pułapkę (`firma_www`), zbyt szybkie wysłanie (<3 s), zbyt długie pola, adres e-mail z nowymi liniami, brak zgody, nagłówek `Origin` spoza `robert-debicki.pl`; limit 5 zgłoszeń z jednego adresu IP na godzinę (liczniki w plikach tymczasowych, bez treści zgłoszeń). Wysyła `mail()` z `From: formularz@robert-debicki.pl`, `Reply-To` na adres klienta. Adres docelowy w jednym miejscu (stała `AUDYT_DO`).
+- `public/wyslij-audyt.php`: przyjmuje JSON, odrzuca puste pole-pułapkę (`firma_www`), zbyt szybkie wysłanie (<3 s), zbyt długie pola, adres e-mail z nowymi liniami, brak zgody, nagłówek `Origin` spoza `robert-debicki.pl`; limit 5 zgłoszeń z jednego adresu IP na godzinę (liczniki w plikach tymczasowych, bez treści zgłoszeń). Wysyła `mail()` z `From: office@robert-debicki.pl` (pierwotnie `formularz@`, ale taka skrzynka nie istnieje; mail z produkcji 03.12 nie dotarł), `Reply-To` na adres klienta. Adres docelowy w jednym miejscu (stała `AUDYT_DO`).
 - Tryb testowy: zmienna środowiskowa `AUDYT_PLIK_TESTOWY` zamiast wysyłki zapisuje wiadomość do pliku (tylko lokalnie).
 - Brak JavaScriptu lub błąd wysyłki: komunikat z adresem e-mail i telefonem z ustawień.
 - Polityka prywatności: nowa sekcja o formularzu (administrator, cel, podstawa, brak zapisu na serwerze poza skrzynką pocztową, hosting jako podmiot przetwarzający, czas przechowywania w skrzynce).

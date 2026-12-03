@@ -43,7 +43,7 @@ describe('wyslij-audyt.php', () => {
     const m = r.wyslane[0];
     expect(m.do).toBe('office@robert-debicki.pl');
     expect(m.naglowki).toContain('Reply-To: anna@firma.pl');
-    expect(m.naglowki).toContain('From: formularz@robert-debicki.pl');
+    expect(m.naglowki).toContain('From: office@robert-debicki.pl');
     expect(m.tresc).toContain('Co tydzień przepisujemy zamówienia');
     expect(m.temat).toContain('=?UTF-8?B?');
   });

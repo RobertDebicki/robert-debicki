@@ -8,7 +8,7 @@
 declare(strict_types=1);
 
 const AUDYT_DO = 'office@robert-debicki.pl';       // adres odbiorcy zgłoszeń: zmień tylko tutaj
-const AUDYT_OD = 'formularz@robert-debicki.pl';     // nadawca na własnej domenie (SPF)
+const AUDYT_OD = 'office@robert-debicki.pl';        // nadawca: istniejąca skrzynka na własnej domenie (SPF); nieistniejący adres nadawcy był gubiony (03.12)
 const AUDYT_ORIGIN = 'https://robert-debicki.pl';
 const AUDYT_MAX_BAJTOW = 20000;
 const AUDYT_MIN_SEKUND = 3;                         // człowiek nie wypełni czterech kroków szybciej
