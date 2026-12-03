@@ -299,6 +299,54 @@ const POLA_REKRUTERA: Pole[] = [
   wyborPozycji('wdrozenia', 'Wybrane wdrożenia', 'wdrozenia'),
   wyborPozycji('projekty', 'Wybrane projekty', 'projekty'),
 ];
+const POLA_AUDYTU: Pole[] = [
+  tekst('tytulSeo', 'Tytuł w wyszukiwarce', {
+    hint: `Tytuł karty przeglądarki i wyniku w Google, najwyżej ${SEO_USLUGI.maxLength} znaków.`,
+    ...dlugosc(1, SEO_USLUGI.maxLength!, `Tytuł w wyszukiwarce ma najwyżej ${SEO_USLUGI.maxLength} znaków.`),
+  }),
+  dlugi('opis', 'Opis w wyszukiwarce', {
+    hint: `Opis pod tytułem w Google, od ${OPIS_USLUGI.minLength} do ${OPIS_USLUGI.maxLength} znaków, bez nowych linii.`,
+    ...dlugosc(OPIS_USLUGI.minLength!, OPIS_USLUGI.maxLength!, `Opis ma od ${OPIS_USLUGI.minLength} do ${OPIS_USLUGI.maxLength} znaków.`),
+  }),
+  tekst('tytul', 'Tytuł podstrony (H1)'),
+  tekst('rola', 'Linia pod tytułem'),
+  tekst('rolaWyroznienie', 'Wyróżniony dopisek linii pod tytułem'),
+  dlugi('wstep', 'Zdanie główne'),
+  dlugi('akapit', 'Akapit pod zdaniem głównym'),
+  obiekt('karta', 'Karta audytu', [tekst('okres', 'Napis w prawym rogu karty (np. cena)'), wierszeKarty()]),
+  obiekt('przyciski', 'Przyciski pod tytułem', [tekst('zamow', 'Przycisk do formularza'), tekst('wynik', 'Przycisk do przykładowego wyniku')]),
+  obiekt('rodzaje', 'Rodzaje audytu', [
+    tekst('tytul', 'Tytuł sekcji'),
+    lista('pozycje', 'Rodzaje', { label_singular: 'rodzaj', min: 2, max: 2, summary: '{{fields.nazwa}}', fields: [tekst('nazwa', 'Nazwa nad tytułem'), tekst('tytul', 'Tytuł'), dlugi('opis', 'Opis'), tekst('wynik', 'Napis na pieczątce')] }),
+  ]),
+  obiekt('wynik', 'Przykładowy wynik audytu', [
+    tekst('tytul', 'Tytuł sekcji'),
+    dlugi('wstep', 'Wstęp (zaznacz, że to przykład poglądowy)'),
+    obiekt('procesy', 'Przykład audytu procesów', [
+      tekst('naglowek', 'Nagłówek karty'),
+      dlugi('problem', 'Problem opisany przez firmę'),
+      lista('opcje', 'Drogi rozwiązania', { label_singular: 'drogę', min: 2, max: 4, summary: '{{fields.nazwa}}', fields: [tekst('nazwa', 'Nazwa'), dlugi('opis', 'Opis'), tekst('naklad', 'Nakład'), tekst('polecenie', 'Napis „zacznij od tego”', { required: false })] }),
+    ]),
+    obiekt('strona', 'Przykład audytu strony', [
+      tekst('naglowek', 'Nagłówek karty'),
+      tekst('podpis', 'Podpis nad listą'),
+      lista('ustalenia', 'Ustalenia', { label_singular: 'ustalenie', min: 2, summary: '{{fields.tekst}}', fields: [{ name: 'priorytet', label: 'Priorytet', widget: 'select', options: opcje(['pilne', 'wazne', 'pozniej'], { pilne: 'Pilne', wazne: 'Ważne', pozniej: 'Później' }) }, dlugi('tekst', 'Treść')] }),
+      tekst('notka', 'Notka pod listą'),
+    ]),
+  ]),
+  obiekt('kroki', 'Jak to działa', [
+    tekst('tytul', 'Tytuł sekcji'),
+    lista('pozycje', 'Kroki', { label_singular: 'krok', min: 4, max: 4, summary: '{{fields.tytul}}', fields: [tekst('tytul', 'Tytuł'), dlugi('tekst', 'Opis')] }),
+  ]),
+  obiekt('formularz', 'Formularz', [
+    tekst('tytul', 'Tytuł sekcji'),
+    dlugi('wstep', 'Wstęp'),
+    lista('podpowiedzi', 'Podpowiedzi pod polem problemu', { label_singular: 'podpowiedź', min: 1, max: 6, hint: 'Krótkie zdania, które klient klika, żeby dodać je do opisu.' }),
+    obiekt('sukces', 'Po wysłaniu', [tekst('tytul', 'Tytuł'), dlugi('tekst', 'Tekst (napisz tu, kiedy odpowiesz)')]),
+    dlugi('awaria', 'Komunikat, gdy wysyłka się nie uda'),
+    dlugi('notka', 'Notka pod formularzem'),
+  ]),
+];
 const USTAWIENIA: Pole = {
   name: 'ustawienia',
   label: 'Ustawienia strony głównej',
@@ -332,6 +380,7 @@ const USTAWIENIA: Pole = {
           lista('wiersze', 'Wiersze', { label_singular: 'wiersz', min: 1, summary: '{{fields.nazwa}}', fields: [tekst('nazwa', 'Nazwa'), tekst('wartosc', 'Wartość')] }),
         ]),
         { ...obiekt('rekruter', 'Podstrona dla rekrutera', POLA_REKRUTERA), required: false, hint: 'Podstrona /dla-rekruterow/ (w EN /en/for-recruiters/) i linki do niej w menu i w kontakcie pokazują się, gdy ten blok jest wypełniony.' },
+        { ...obiekt('audyt', 'Podstrona „Bezpłatny audyt”', POLA_AUDYTU), required: false, hint: 'Podstrona /audyt/ i linki do niej pokazują się, gdy ten blok jest wypełniony. Na razie tylko po polsku.' },
         obiekt('kontakt', 'Kontakt', [
           tekst('tytul', 'Tytuł sekcji'),
           dlugi('wstep', 'Wstęp'),

@@ -94,6 +94,95 @@ rekruter:
     - "reaktywacja-klientow"
   projekty:
     - "obieg-rozliczen"
+audyt:
+  tytulSeo: "Bezpłatny audyt procesów i strony internetowej"
+  opis: "Opisz, co zajmuje Twoim ludziom czas albo odstrasza klientów. Dostaniesz jedną stronę z listą poprawek i drogami ich rozwiązania."
+  tytul: "Bezpłatny audyt: gdzie Twoja firma traci czas i klientów"
+  rola: "Procesy i automatyzacja"
+  rolaWyroznienie: "/ strona internetowa"
+  wstep: "Opisujesz problem, a ja wracam z jedną stroną: co poprawić najpierw i jak to rozwiązać. Zwykle są trzy drogi: zmiana procesu, automatyzacja albo agent AI, który przejmie część zadań."
+  akapit: "Po audycie decydujesz sam. Możesz wdrożyć zalecenia u siebie, zlecić je mnie albo na tym skończyć."
+  karta:
+    okres: "0 zł"
+    wiersze:
+    - etykieta: "Rozmowa"
+      wartosc: "30 do 45 minut, telefon lub Google Meet"
+    - etykieta: "Dostajesz"
+      wartosc: "Jedną stronę z listą działań"
+    - etykieta: "Zobowiązanie"
+      wartosc: "Żadnego"
+    - etykieta: "Miejsce"
+      wartosc: "Wrocław albo zdalnie"
+  przyciski:
+    zamow: "Zamów bezpłatny audyt"
+    wynik: "Zobacz, jak wygląda wynik"
+  rodzaje:
+    tytul: "Dwa rodzaje audytu. Możesz zamówić jeden albo oba"
+    pozycje:
+    - nazwa: "Audyt procesów"
+      tytul: "Gdzie zespół traci czas na powtarzalną pracę"
+      opis: "Opisujesz, co robicie ręcznie: dokumenty, maile, arkusze, zamówienia. Dla każdego problemu pokazuję, czy lepiej zmienić proces, zautomatyzować go, czy oddać część zadań agentowi AI."
+      wynik: "Wynik: lista problemów i dróg"
+    - nazwa: "Audyt strony internetowej"
+      tytul: "Co na stronie odstrasza klientów i wyszukiwarki"
+      opis: "Sprawdzam to, co widać z zewnątrz: widoczność w Google, szybkość na telefonie, treść, formularz, podstawowe zabezpieczenia. Bez logowania do Twojej strony i bez ingerencji."
+      wynik: "Wynik: lista poprawek od najpilniejszej"
+  wynik:
+    tytul: "Dostajesz konkretny plan, nie raport na 40 stron"
+    wstep: "Poniżej przykład poglądowy, wymyślony na potrzeby tej strony. Prawdziwy wynik dotyczy Twojej firmy."
+    procesy:
+      naglowek: "Audyt procesów"
+      problem: "Co tydzień ręcznie przepisujemy zamówienia z maili do arkusza."
+      opcje:
+      - nazwa: "Zmiana procesu"
+        opis: "Klient wypełnia krótki formularz zamiast pisać maila. Dane są od razu uporządkowane."
+        naklad: "Nakład: mały"
+        polecenie: "Zacznij od tego"
+      - nazwa: "Automatyzacja"
+        opis: "Dane z formularza same trafiają do arkusza i do osoby, która zajmuje się zamówieniem."
+        naklad: "Nakład: średni"
+        polecenie: "Potem to"
+      - nazwa: "Agent AI"
+        opis: "Czyta maile, które nadal przychodzą, i przygotowuje zamówienie do zatwierdzenia. Decyzja zostaje u człowieka."
+        naklad: "Nakład: większy"
+    strona:
+      naglowek: "Audyt strony"
+      podpis: "Co znalazłem, od najpilniejszego"
+      ustalenia:
+      - priorytet: "pilne"
+        tekst: "Strona prosi wyszukiwarki, żeby jej nie pokazywały."
+      - priorytet: "wazne"
+        tekst: "Na telefonie główna strona ładuje się wolniej, niż wytrzymuje klient."
+      - priorytet: "wazne"
+        tekst: "Opisy usług nie odpowiadają na pytania, które klienci zadają przed zakupem."
+      - priorytet: "pozniej"
+        tekst: "Zdjęcia bez opisów i brak danych o firmie dla wyszukiwarek."
+      notka: "Przy każdej pozycji: co zmienić, kto to zrobi i ile to zajmie."
+  kroki:
+    tytul: "Od formularza do planu w czterech krokach"
+    pozycje:
+    - tytul: "Wypełniasz formularz"
+      tekst: "Opisujesz firmę i problem własnymi słowami. Zajmuje to kilka minut."
+    - tytul: "Krótka rozmowa"
+      tekst: "Dopytuję o szczegóły, zwykle 30 do 45 minut."
+    - tytul: "Dostajesz jedną stronę"
+      tekst: "Problemy, drogi rozwiązania i kolejność działań."
+    - tytul: "Decydujesz"
+      tekst: "Robisz sam, zlecasz mnie albo kończymy bez zobowiązań."
+  formularz:
+    tytul: "Opisz, co Ci przeszkadza. Resztę ustalimy na rozmowie"
+    wstep: "Cztery krótkie kroki. Nic nie musi być idealnie, wystarczy kilka zdań."
+    podpowiedzi:
+    - "Przepisujemy dane ręcznie"
+    - "Odpowiadamy na te same pytania"
+    - "Dokumenty czytamy ręcznie"
+    - "Mało zapytań od klientów"
+    - "Dane w kilku miejscach naraz"
+    sukces:
+      tytul: "Dziękuję, zgłoszenie dotarło."
+      tekst: "Odpiszę na podany adres e-mail i umówimy rozmowę."
+    awaria: "Nie udało się wysłać zgłoszenia. Napisz do mnie na adres e-mail poniżej albo zadzwoń."
+    notka: "Zgłoszenie trafia prosto do mojej skrzynki. Nie przekazuję danych dalej."
 kontakt:
   tytul: "Powiedz, co robicie ręcznie. Sprawdzę, co przejmie automatyzacja, a co AI."
   wstep: "Firmom wdrażam AI i automatyzuję procesy: agenci AI, voiceboty, aplikacje i strony. Jestem też otwarty na stałą rolę Automation Developer albo AI Engineer. Wrocław albo zdalnie. Zadzwoń albo napisz."

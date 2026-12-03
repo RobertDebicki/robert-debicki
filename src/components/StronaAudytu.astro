@@ -1,0 +1,116 @@
+---
+import '../styles/audyt.css';
+import { etykiety } from '../lib/jezyki';
+import { czesciPogrubienia, prefiksUslug } from '../lib/uslugi';
+import { AUDYT_ETYKIETY as E } from '../lib/audyt-etykiety';
+import FormularzAudytu from './FormularzAudytu.astro';
+
+interface Props {
+  d: any;
+}
+// Strona według podglądu docs/makieta/audyt.html. Wezwanie do kontaktu na końcu to Kontakt.astro w stronie.
+const { d } = Astro.props;
+const e = etykiety('pl');
+const plyty = ['p p-c', 'p p-m', 'p p-y'];
+const LITERY = ['A', 'B', 'C', 'D'];
+---
+<article aria-labelledby="audyt-h">
+  <div class="hero podstrona">
+    <div>
+      <p class="okruszki mono"><a href="/">{e.okruszkiStart}</a> / <a href={prefiksUslug('pl')}>{e.uslugi}</a> / {E.okruszek}</p>
+      <h1 class="plates" id="audyt-h">
+        {plyty.map((klasa) => <span class={klasa} aria-hidden="true" data-t={d.tytul} />)}
+        <span class="p-k">{d.tytul}</span>
+      </h1>
+      <p class="role">{d.rola} <b>{d.rolaWyroznienie}</b></p>
+      <p class="lead">{czesciPogrubienia(d.wstep).map((c) => (c.pogrubione ? <strong>{c.tekst}</strong> : c.tekst))}</p>
+      <p>{d.akapit}</p>
+      <div class="cta">
+        <a class="btn solid" href="#formularz">{d.przyciski.zamow}</a>
+        <a class="btn" href="#wynik">{d.przyciski.wynik}</a>
+      </div>
+    </div>
+    <aside class="ticket" aria-label={E.zapytanieKarta}>
+      <header><span class="mono">{E.zapytanieKarta}</span><span class="mono">{d.karta.okres}</span></header>
+      <dl>
+        {d.karta.wiersze.map((w: { etykieta: string; wartosc: string }) => <div><dt>{w.etykieta}</dt><dd>{w.wartosc}</dd></div>)}
+      </dl>
+    </aside>
+  </div>
+
+  <section id="rodzaje" style="--sw: var(--c)" aria-labelledby="rodzaje-h">
+    <p class="label mono">{E.sekcje.rodzaje}</p>
+    <h2 class="sec-title" id="rodzaje-h">{d.rodzaje.tytul}</h2>
+    <div class="now">
+      {d.rodzaje.pozycje.map((r: { nazwa: string; tytul: string; opis: string; wynik: string }) => (
+        <div class="now-item">
+          <p class="sector mono">{r.nazwa}</p>
+          <h3>{r.tytul}</h3>
+          <p class="desc">{r.opis}</p>
+          <span class="stamp">{r.wynik}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="wynik" style="--sw: var(--m)" aria-labelledby="wynik-h">
+    <p class="label mono">{E.sekcje.wynik}</p>
+    <h2 class="sec-title" id="wynik-h">{d.wynik.tytul}</h2>
+    <p class="sec-intro">{d.wynik.wstep}</p>
+    <div class="plansza">
+      <div class="ticket">
+        <header><span class="mono">{d.wynik.procesy.naglowek}</span><span class="mono">{E.przyklad}</span></header>
+        <div class="cialo">
+          <p class="mono" style="color:var(--muted)">{d.wynik.procesy.problem}</p>
+          <div style="margin-top:14px">
+            {d.wynik.procesy.opcje.map((o: { nazwa: string; opis: string; naklad: string; polecenie?: string }, n: number) => (
+              <div class="opcja">
+                <b class="l">{LITERY[n]}</b>
+                <div>
+                  <h4>{o.nazwa}</h4>
+                  <p>{o.opis}</p>
+                  <p class="wys mono">{o.naklad}</p>
+                  {o.polecenie && <span class="polecam">{o.polecenie}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="ticket m">
+        <header><span class="mono">{d.wynik.strona.naglowek}</span><span class="mono">{E.przyklad}</span></header>
+        <div class="cialo">
+          <p class="mono" style="color:var(--muted)">{d.wynik.strona.podpis}</p>
+          <div style="margin-top:10px">
+            {d.wynik.strona.ustalenia.map((u: { priorytet: 'pilne' | 'wazne' | 'pozniej'; tekst: string }) => (
+              <div class="znajdz"><span class={`prio ${u.priorytet === 'pilne' ? 'p1' : u.priorytet === 'wazne' ? 'p2' : ''}`}>{E.priorytety[u.priorytet]}</span>{u.tekst}</div>
+            ))}
+          </div>
+          <p class="notka mono">{d.wynik.strona.notka}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="jak" style="--sw: var(--y)" aria-labelledby="jak-h">
+    <p class="label mono">{E.sekcje.kroki}</p>
+    <h2 class="sec-title" id="jak-h">{d.kroki.tytul}</h2>
+    <ol class="road cztery">
+      {d.kroki.pozycje.map((k: { tytul: string; tekst: string }, i: number) => (
+        <li>
+          <p class="when mono">{E.krok} {i + 1}</p>
+          <h3>{k.tytul}</h3>
+          <p>{k.tekst}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="formularz" style="--sw: var(--c)" aria-labelledby="formularz-h">
+    <p class="label mono">{E.sekcje.formularz}</p>
+    <h2 class="sec-title" id="formularz-h">{d.formularz.tytul}</h2>
+    <p class="sec-intro">{d.formularz.wstep}</p>
+    <FormularzAudytu podpowiedzi={d.formularz.podpowiedzi} awaria={d.formularz.awaria} sukces={d.formularz.sukces} />
+    <p class="obok mono">{d.formularz.notka}</p>
+  </section>
+</article>
