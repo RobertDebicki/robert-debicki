@@ -1,3 +1,9 @@
+## 2026-12-04 20:08, Claude Code (miniatura wpisu o audycie)
+
+**✅ Zrobione:** wpis o darmowym audycie nie miał pola `miniatura` (pominąłem je przy pisaniu), więc na liście `/wpisy/` był bez grafiki. Dodane miniatury PL i EN (1128 x 636, żółta płyta, „30-45 MIN”, „0 ZŁ”, „JEDNA STRONA POPRAWEK”) z szablonu `docs/blog-szkice/podglad/audyt-miniatura.html`, render `node docs/blog-szkice/podglad/zrzut-audyt-miniatura.mjs`. Przeliczony skrót `zrodlo` w `en.md`. `sprawdz:tlumaczenia`, `sprawdz:tresc`, 296 testów i build bez błędów; DNK bez błędów.
+**🚧 W toku / nie wdrożone:** zmiana jest tylko na gałęzi `miniatura-audyt`, na żywej stronie miniatury jeszcze nie ma. Wymaga wdrożenia (zgoda Roberta).
+**🎯 Następny krok:** scalić do `main`, wdrożyć i zgłosić do IndexNow, jeśli Robert się zgodzi.
+
 ## 2026-12-04 19:54, Claude Code (wpis o darmowym audycie strony)
 
 **✅ Zrobione:** wpis `/wpisy/darmowy-audyt-strony-internetowej/` (fraza główna „darmowy audyt strony internetowej”, link do `/audyt/` i do wpisu o wizytówce w ChatGPT) i jego wersja EN `/en/posts/free-website-audit/` (fraza „free website audit”, link do `/en/free-audit/`). Zrzuty ze stron audytu PL i EN (3 + 3). Kontrola DNK: 0 błędów, 1 uwaga (średnia długość zdania 11,5 słowa, bo FAQ ma krótkie odpowiedzi). `sprawdz:tlumaczenia`, `sprawdz:tresc`, 296 testów i build bez błędów. Ocena z analizatora DNK: jeszcze brak.

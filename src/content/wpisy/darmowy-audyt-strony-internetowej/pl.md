@@ -2,6 +2,9 @@
 tytul: "Darmowy audyt strony internetowej"
 data: 2026-12-04
 zajawka: "Darmowy audyt strony internetowej: rozmowa 30 do 45 minut i jedna strona z listą poprawek. Sprawdź, co oceniam, i napisz do mnie."
+miniatura:
+  plik: "/src/assets/wpisy/darmowy-audyt-strony-internetowej-miniatura.png"
+  alt: "Napis 30-45 min, darmowy audyt strony, rozmowa za 0 zł i jedna strona z listą poprawek"
 ---
 **Darmowy audyt strony internetowej** to rozmowa o Twojej stronie i jedna strona z listą poprawek. Robię go dla właścicieli firm, którzy mają stronę, ale nie widzą z niej klientów. Opisuję, co sprawdzam, co znajduję najczęściej i jak go zamówić, a zamówić możesz mailem, telefonem albo formularzem.
 

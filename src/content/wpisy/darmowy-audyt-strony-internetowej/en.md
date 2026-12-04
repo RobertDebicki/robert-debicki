@@ -2,8 +2,11 @@
 tytul: "Free website audit"
 data: 2026-12-04
 zajawka: "A free website audit is a 30 to 45 minute call and one page with a list of fixes. See what I check, then email me to book yours."
+miniatura:
+  plik: "/src/assets/wpisy/darmowy-audyt-strony-internetowej-en-miniatura.png"
+  alt: "Label 30-45 min, free website audit, a call for PLN 0 and one page with a list of fixes"
 tlumaczenie: ai
-zrodlo: 56c12bdafaaa9f3ad1bec811728c2134949c5db6c4c2b616f9735d829670cf63
+zrodlo: e49366e25fa6d82ffb97fd560ad25fbbd98c2c8da5169c372100e9e3e92e8304
 adresEn: "free-website-audit"
 ---
 A **free website audit** is a conversation about your website and one page with a list of fixes. I do it for business owners who have a website but don't see customers coming from it. I describe what I check, what I find most often, and how to book it, and you can book by email, phone, or form.
