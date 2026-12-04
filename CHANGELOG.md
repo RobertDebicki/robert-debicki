@@ -1,3 +1,9 @@
+## 2026-12-04 19:54, Claude Code (wpis o darmowym audycie strony)
+
+**✅ Zrobione:** wpis `/wpisy/darmowy-audyt-strony-internetowej/` (fraza główna „darmowy audyt strony internetowej”, link do `/audyt/` i do wpisu o wizytówce w ChatGPT) i jego wersja EN `/en/posts/free-website-audit/` (fraza „free website audit”, link do `/en/free-audit/`). Zrzuty ze stron audytu PL i EN (3 + 3). Kontrola DNK: 0 błędów, 1 uwaga (średnia długość zdania 11,5 słowa, bo FAQ ma krótkie odpowiedzi). `sprawdz:tlumaczenia`, `sprawdz:tresc`, 296 testów i build bez błędów. Ocena z analizatora DNK: jeszcze brak.
+**🚧 W toku / nie wdrożone:** wpis jest tylko na gałęzi `wpis-darmowy-audyt`, bez pushu i wdrożenia. EN ma stan `ai` (czeka na korektę osoby z USA). W EN dodane zdania spoza PL pod frazy: „You can treat them as a short website audit checklist for your own site” i „A one-page free website audit report”.
+**🎯 Następny krok:** Robert wkleja okienka z analizatora (`npx tsx skrypty/analizator.ts …`) do panelu DNK i odsyła ocenę; po zgodzie push, wdrożenie i `npx tsx skrypty/indexnow.ts`.
+
 ## 2026-12-03, Claude Code (GA4 zdarzenie kluczowe)
 
 **✅ Zrobione (za zgodą Roberta):** `wyslano_formularz_audytu` oznaczone jako zdarzenie kluczowe w GA4 (właściwość 563831727, raz na sesję), zasób `properties/563831727/keyEvents/16474398836` (odpowiedź AdLoop `APPLIED`). Na czas zapisu `require_dry_run` w konfiguracji AdLoop było `false`, po zapisie przywrócone na `true`. Dotyczy tylko przyszłych danych.
