@@ -23,6 +23,8 @@ Klient wypełnia na stronie formularz zamówienia mebli i od tej chwili każdy k
 
 *Schemat procesu, nie zrzut z systemu klienta.*
 
+Każda z trzech pierwszych wiadomości ma swój wyzwalacz, czyli zdarzenie, które ją uruchamia: wysłany formularz, kliknięty przycisk albo przelew na koncie. Dzięki temu mail wychodzi automatycznie w chwili, gdy klient czegoś potrzebuje, a nie wtedy, gdy ktoś w firmie o nim przypomni.
+
 Całość zbudowałem w Make.com, który łączy Airtable z zamówieniami i Fakturownię, w której powstają faktury. Jeśli dopiero wybierasz narzędzie do takiego procesu, pomoże Ci moje porównanie [n8n, Make i Zapier](/wpisy/n8n-make-czy-zapier/).
 
 ## Trzy maile, które klient dostaje bez udziału właściciela
@@ -62,6 +64,10 @@ Właściciel ocenia, że ten proces oszczędza mu około 30 godzin w każdym mie
 Zacznij od listy maili, które ktoś w Twojej firmie wysyła co tydzień według tego samego wzoru. Zwykle są to potwierdzenia zamówień, faktury, przypomnienia o płatności i informacje o stanie zlecenia.
 
 Przy każdym mailu zapisz, co musi się stać, żeby wyszedł, i skąd biorą się dane do jego treści. Z takiej listy od razu widać, który krok da się zautomatyzować najpierw, a który wymaga decyzji człowieka.
+
+Potem przygotuj szablon każdej wiadomości: stały temat, stałą treść i miejsca na dane z zamówienia, takie jak imię klienta, kwota czy numer proformy. Gdy masz już szablony, zostaje tylko wskazać wyzwalacz i połączyć narzędzia, z których firma już korzysta.
+
+Na koniec sprawdź cały proces na jednym prawdziwym zamówieniu, zanim przełączysz na niego wszystkich klientów. Tak zobaczysz, czy każda wiadomość trafia do właściwej osoby i czy dane w treści się zgadzają.
 
 ## Najczęstsze pytania o automatyczne wysyłanie maili do klientów
 
