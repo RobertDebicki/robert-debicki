@@ -1,3 +1,9 @@
+## 2026-12-09 18:58, Claude Code (EN wpisu o mailach)
+
+**✅ Zrobione:** tekst PL zaakceptowany przez Roberta. Wersja EN `/en/posts/automated-emails-to-customers/` (fraza „automated emails to customers” z podpowiedzi Google en-US 09.12, `tlumaczenie: ai`). Grafiki EN 3 + miniatura (`docs/blog-szkice/podglad/maile-klienci-en.html`, `node docs/blog-szkice/podglad/zrzut-maile.mjs en`). Kontrola tłumaczenia 0 błędów (27 par), `sprawdz:tresc` 0, sekrety 0, 296 testów, build 46 stron. E2E: 222 zaliczone, 1 pominięty, na kopii projektu z portami 4699/4700, bo 4399 zajmuje serwer deweloperski tego projektu uruchomiony 4.12 (nie wyłączałem go).
+**🚧 W toku / nie wdrożone:** gałąź `wpis-automatyczne-maile` bez scalenia, pusha i wdrożenia. EN czeka na korektę osoby z USA. Po wdrożeniu: IndexNow.
+**🎯 Następny krok:** za zgodą Roberta scalenie do `main`, `npm run wdroz -- --wgraj`, push, `npx tsx skrypty/indexnow.ts`.
+
 ## 2026-12-09 18:50, Claude Code (skill /wpis-rd bez analizatora)
 
 **✅ Zrobione (decyzja Roberta 09.12: „zmień skill”, tekst wpisu o mailach zaakceptowany):** skill `/wpis-rd` krok 6 „Słowa konkurencji” zamiast panelu analizatora DNK: `WebSearch` na frazę, 5 polskich stron, `python3 -I .claude/skills/wpis-rd/scripts/slowa_konkurencji.py <adresy>` (długość i słowa z co najmniej 3 stron), potem `dnk.ts --slowa … --dlugosc …` do 0 błędów. Zmienione też: opis skilla, tabela rodzajów, wpis w CHANGELOG „z wynikiem kontroli”, `references/zasady.md` (długość 700 do 1200 słów, słowa konkurencji), `AGENTS.md` (opis `dnk.ts` i zasada DNK). Skrypt sprawdzony na 4 stronach konkurencji wpisu o mailach. `skrypty/analizator.ts` zostaje w repo nieużywany.
