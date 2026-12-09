@@ -1,3 +1,9 @@
+## 2026-12-09 19:30, Claude Code (wdrożenie wpisu o mailach)
+
+**✅ Zrobione (za zgodą Roberta: „zatrzymaj i wdróż na stronę”):** zatrzymany serwer deweloperski tego projektu na porcie 4399 (działał od 4.12). Gałąź `wpis-automatyczne-maile` scalona do `main` (fast-forward do `4ed65ef`). `npm run wdroz -- --wgraj`: kopia serwera `~/Backups/robert-debicki-ftp/2026-12-09T18-28-11-684Z`, 264 pliki, odbiór w całości zgodny. Na produkcji: `/wpisy/automatyczne-wysylanie-maili-do-klientow/` i `/en/posts/automated-emails-to-customers/` 200, wpis na liście `/wpisy/`; `test:produkcja` 5 zaliczonych. `git push origin main` (`af67ab5..4ed65ef`). IndexNow: 200 dla 44/44 adresów.
+**🚧 Nie zrobione:** prośba o indeksowanie obu adresów w Google Search Console (robi Robert); korekta EN przez osobę z USA.
+**🎯 Następny krok:** Robert zgłasza nowe adresy w GSC; dalej Profil firmy w Google, link ze stopki strony klienta (producent mebli), kontakt z firmami z `~/Desktop/oferta-audytu-firmy.md`.
+
 ## 2026-12-09 18:58, Claude Code (EN wpisu o mailach)
 
 **✅ Zrobione:** tekst PL zaakceptowany przez Roberta. Wersja EN `/en/posts/automated-emails-to-customers/` (fraza „automated emails to customers” z podpowiedzi Google en-US 09.12, `tlumaczenie: ai`). Grafiki EN 3 + miniatura (`docs/blog-szkice/podglad/maile-klienci-en.html`, `node docs/blog-szkice/podglad/zrzut-maile.mjs en`). Kontrola tłumaczenia 0 błędów (27 par), `sprawdz:tresc` 0, sekrety 0, 296 testów, build 46 stron. E2E: 222 zaliczone, 1 pominięty, na kopii projektu z portami 4699/4700, bo 4399 zajmuje serwer deweloperski tego projektu uruchomiony 4.12 (nie wyłączałem go).
