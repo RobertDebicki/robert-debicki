@@ -1,3 +1,8 @@
+## 2026-12-09 18:50, Claude Code (skill /wpis-rd bez analizatora)
+
+**✅ Zrobione (decyzja Roberta 09.12: „zmień skill”, tekst wpisu o mailach zaakceptowany):** skill `/wpis-rd` krok 6 „Słowa konkurencji” zamiast panelu analizatora DNK: `WebSearch` na frazę, 5 polskich stron, `python3 -I .claude/skills/wpis-rd/scripts/slowa_konkurencji.py <adresy>` (długość i słowa z co najmniej 3 stron), potem `dnk.ts --slowa … --dlugosc …` do 0 błędów. Zmienione też: opis skilla, tabela rodzajów, wpis w CHANGELOG „z wynikiem kontroli”, `references/zasady.md` (długość 700 do 1200 słów, słowa konkurencji), `AGENTS.md` (opis `dnk.ts` i zasada DNK). Skrypt sprawdzony na 4 stronach konkurencji wpisu o mailach. `skrypty/analizator.ts` zostaje w repo nieużywany.
+**🎯 Następny krok:** wersja EN wpisu o mailach (`/tlumacz-strone`).
+
 ## 2026-12-09 18:35, Claude Code (wpis o mailach bez analizatora)
 
 **✅ Zrobione:** Robert nie korzysta już z analizatora DNK (09.12), więc wpis `/wpisy/automatyczne-wysylanie-maili-do-klientow/` dostosowany do jego zasad bez panelu. Zamiast zakładki „Słowa” policzone słowa z 5 polskich stron z wyszukiwania na frazę (Pipedrive, Base, ClickUp, MailerLite, WPBeginner; strona Shoper nie oddała treści): wspólne „wiadomości”, „wyzwalacz”, „szablon”, „temat”. Dopisane: akapit o wyzwalaczach trzech maili i dwa akapity w „Od czego zacząć” (szablon wiadomości, test na jednym zamówieniu), ogólne rady bez nowych faktów o kliencie. Kontrola: `dnk.ts … --slowa wiadomości=3-6 wyzwalacz=2-4 szablon=2-3 temat=1-2 --dlugosc 850-1200` bez błędów (zakresy to moje przybliżenie, nie dane panelu); `sprawdz:tresc` 0; build bez błędów.

@@ -1,6 +1,6 @@
 ---
 name: wpis-rd
-description: Pisze z Robertem tekst na robert-debicki.pl, czyli wpis na bloga, stronę usługi, kartę wdrożenia albo kartę projektu, według zasad SEO DNK (cel 100 punktów w jego analizatorze), potem robi wersję EN, sprawdza build i commituje. Użyj po wpisaniu /wpis-rd albo gdy Robert prosi o nowy albo poprawiony tekst na swoją stronę. Nigdy nie pushuje i nie wdraża.
+description: Pisze z Robertem tekst na robert-debicki.pl, czyli wpis na bloga, stronę usługi, kartę wdrożenia albo kartę projektu, według zasad SEO DNK (kontrola skryptem dnk.ts i słowa konkurencji z wyszukiwania), potem robi wersję EN, sprawdza build i commituje. Użyj po wpisaniu /wpis-rd albo gdy Robert prosi o nowy albo poprawiony tekst na swoją stronę. Nigdy nie pushuje i nie wdraża.
 ---
 
 # /wpis-rd: tekst na robert-debicki.pl
@@ -8,7 +8,7 @@ description: Pisze z Robertem tekst na robert-debicki.pl, czyli wpis na bloga, s
 Rozmawiasz z Robertem po polsku. Tekst piszesz jego głosem: pierwsza osoba („buduję”, „wdrażam”), do czytelnika na „Ty”.
 Niczego nie publikujesz: commit tak, push i wdrożenie nigdy (zgoda Roberta w osobnej wiadomości, `AGENTS.md`).
 
-## Twarde zasady (z `AGENTS.md`, wygrywają z każdą podpowiedzią analizatora)
+## Twarde zasady (z `AGENTS.md`, wygrywają z każdą zasadą DNK)
 
 - Tylko fakty, które podał Robert, albo z treści strony, które sam potwierdził (`src/content/`). Brakuje faktu: zapytaj.
   Bez zmyślonych metryk, cen i terminów. Liczba w opisie (wymóg DNK) też musi być prawdziwa.
@@ -22,9 +22,9 @@ Niczego nie publikujesz: commit tak, push i wdrożenie nigdy (zgoda Roberta w os
 
 | Rodzaj | Plik | Zasady |
 |---|---|---|
-| Wpis na bloga | `src/content/wpisy/<adres>/pl.md` | wszystkie zasady DNK i analizator (`references/zasady.md`) |
-| Strona usługi | `src/content/uslugi/<adres>/pl.md` | zasady DNK w tym, co pozwala szablon, i analizator |
-| Karta wdrożenia | `src/content/wdrozenia/<adres>/pl.md` | karta na stronie głównej: tylko twarde zasady, bez frazy i analizatora |
+| Wpis na bloga | `src/content/wpisy/<adres>/pl.md` | wszystkie zasady DNK i słowa konkurencji (`references/zasady.md`) |
+| Strona usługi | `src/content/uslugi/<adres>/pl.md` | zasady DNK w tym, co pozwala szablon, i słowa konkurencji |
+| Karta wdrożenia | `src/content/wdrozenia/<adres>/pl.md` | karta na stronie głównej: tylko twarde zasady, bez frazy i słów konkurencji |
 | Karta projektu | `src/content/projekty/<adres>/pl.md` | jak wdrożenie |
 
 Pola każdego rodzaju i przykładowe pliki: `references/formaty.md`. Referencji (cytatów klientów) i ustawień strony ten
@@ -59,18 +59,19 @@ npm run sprawdz:tresc
 Każdy `BŁĄD` popraw. `UWAGA` przy usłudze to granice szablonu (bez zdjęć, bez pogrubienia, bez wezwania po FAQ): powiedz
 o nich Robertowi jednym zdaniem.
 
-### 6. Analizator DNK (wpis i usługa)
-```bash
-npx tsx skrypty/analizator.ts src/content/<wpisy|uslugi>/<adres>/pl.md --fraza "<fraza>" --dodatkowe "<fraza 1>" "<fraza 2>"
-```
-Wynik pokaż w całości: to podpisane okienka formularza. Robert wkleja je do analizatora i odsyła ocenę z zakładką
-„Podpowiedzi”. Jeśli wklei słowa z zakładki „Słowa”, długość konkurencji albo plik z „Pobierz prompt do AI”, weź z nich
-tylko frazę, słowa z zakresami, długość i nagłówki konkurencji (rola i fakty z tego pliku są o innej firmie) i przekaż
-kontroli: `--slowa słowo=od-do … --dlugosc od-do`.
+### 6. Słowa konkurencji (wpis i usługa)
+Robert nie używa już panelu analizatora DNK (decyzja 09.12.2026). Słowa i długość konkurencji, które dawał panel,
+bierzesz z wyszukiwania:
 
-Każdą podpowiedź: zgodną z faktami i zasadami wprowadź; wymagającą nowego faktu zapytaj; łamiącą twarde zasady pomiń
-i powiedz dlaczego, jednym zdaniem. Potem kontrola i nowe okienka. Powtarzaj do 100 punktów. Gdy zostały tylko podpowiedzi,
-których nie wolno wprowadzić, a ocena ma 85 albo więcej, zakończ i napisz, czego brakuje do 100.
+1. `WebSearch` na frazę główną, z wyników 5 polskich stron z treścią na ten temat (bez katalogów firm i sklepów).
+2. `python3 -I .claude/skills/wpis-rd/scripts/slowa_konkurencji.py <adres> …` wypisuje długość stron i słowa z co
+   najmniej 3 stron.
+3. Wybierz słowa tematyczne, prawdziwe dla Roberta, i wpleć je w tekst bez nowych faktów. Zakres: od 1 do średniej
+   z wyniku. Długość: w środku zakresu stron, w granicach 700 do 1200 słów (wynik skryptu jest zawyżony resztkami menu).
+4. Kontrola z tymi danymi, aż da 0 błędów:
+   `npx tsx skrypty/dnk.ts <pl.md> --fraza "…" --dodatkowe "…" --slowa słowo=od-do … --dlugosc od-do`
+
+Robertowi pokaż: adresy stron, wybrane słowa i wynik kontroli. Powiedz wprost, że to przybliżenie panelu, nie jego dane.
 
 ### 7. Wersja angielska
 Uruchom skill `/tlumacz-strone` dla tej pozycji. Fraza EN pochodzi z fraz angielskich (`docs/seo/frazy-uslug.md`,
@@ -80,5 +81,5 @@ sekcje „Frazy EN”), nie z tłumaczenia frazy PL (`AGENTS.md`). Kart wdroże�
 ```bash
 npm run sprawdz:tlumaczenia && npm test && npm run build
 ```
-Pokaż wynik. Dopisz wpis do `CHANGELOG.md` (✅ Zrobione / 🚧 Nie zrobione / 🎯 Następny krok, z oceną z analizatora)
+Pokaż wynik. Dopisz wpis do `CHANGELOG.md` (✅ Zrobione / 🚧 Nie zrobione / 🎯 Następny krok, z wynikiem kontroli)
 i zrób commit na nowej gałęzi. Push, PR i `npm run wdroz` tylko na wyraźną prośbę Roberta w danej wiadomości.

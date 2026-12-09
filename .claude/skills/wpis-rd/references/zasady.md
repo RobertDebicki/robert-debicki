@@ -1,6 +1,6 @@
 # Zasady DNK dla robert-debicki.pl
 
-Źródło: master prompt analizatora DNK (16.11.2026), lista zasad, za które jego panel daje 100 punktów.
+Źródło: master prompt analizatora DNK (16.11.2026), lista zasad, za które jego panel dawał 100 punktów. Od 09.12.2026 Robert panelu nie używa: zasady sprawdza `skrypty/dnk.ts`.
 Decyzja Roberta 16.11: celujemy w 100, przy kolizji z dawnymi regułami wygrywa DNK, ale nie z twardymi zasadami
 `AGENTS.md` (fakty, klienci, zakres). `skrypty/dnk.ts` sprawdza wszystko, co da się zmierzyć w pliku.
 
@@ -21,8 +21,8 @@ Decyzja Roberta 16.11: celujemy w 100, przy kolizji z dawnymi regułami wygrywa 
 | Wezwanie | ostatni akapit po FAQ, do 200 znaków, zaczyna się pogrubieniem z e-mailem: `**Napisz do mnie: office@robert-debicki.pl** i …` | treść |
 | Zdania | średnio 12 do 18 słów, żadne ponad 28 | całość |
 | Znaki | bez myślnika i półpauzy w zdaniu, bez średnika | całość |
-| Długość | w środku zakresu konkurencji z panelu; bez danych 700 do 1000 słów | całość |
-| Słowa z panelu | każde tyle razy, ile podaje zakres, z odmianą; słowo nieprawdziwe dla Roberta pomijasz i mówisz o tym | całość |
+| Długość | w środku zakresu konkurencji z wyszukiwania (krok 6 w `SKILL.md`), w granicach 700 do 1200 słów | całość |
+| Słowa konkurencji | każde tyle razy, ile podaje zakres z kroku 6, z odmianą; słowo nieprawdziwe dla Roberta pomijasz i mówisz o tym | całość |
 
 Panel szuka tych ciągów liter wszędzie, także w środku słów: warto (też „wartość”), kluczow, w dzisiejszych czasach,
 podsumow, reasumując, oto (też „gotowe”, „otoczenie”, „foto”), poniżej, dla jasności, po ludzku, co ważne, co ciekawe,
@@ -46,5 +46,5 @@ Szablon (`src/components/StronaUslugi.astro`) ma stałe sekcje, więc część z
 
 ## Karta wdrożenia i projektu
 
-Bez frazy i analizatora (to karty na stronie głównej, nie osobne strony). Obowiązują twarde zasady z `SKILL.md`, krótkie
+Bez frazy i słów konkurencji (to karty na stronie głównej, nie osobne strony). Obowiązują twarde zasady z `SKILL.md`, krótkie
 zdania i brak waty. `liczba` w karcie wdrożenia tylko zmierzona albo podana przez Roberta (np. „setki”, gdy dokładnej nie ma).
